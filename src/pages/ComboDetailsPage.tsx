@@ -197,8 +197,8 @@ export const ComboDetailsPage: React.FC<ComboDetailsPageProps> = ({ comboId, onN
                 {combo.availability && combo.availability !== 'Available' && (
                   <AvailabilityBadge availability={combo.availability} />
                 )}
-                {combo.badges && combo.badges.map((b, i) => (
-                  <ProductBadge key={i} badge={b} size="md" />
+                {combo.badges && combo.badges.map((b) => (
+                  <ProductBadge key={`${combo.comboId}-badge-${b}`} badge={b} size="md" />
                 ))}
               </div>
 
@@ -236,9 +236,9 @@ export const ComboDetailsPage: React.FC<ComboDetailsPageProps> = ({ comboId, onN
                 Bundled Subjects ({combo.subjects.length} Full Batches Included):
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {combo.subjects.map((sub, idx) => (
+                {combo.subjects.map((sub) => (
                   <div
-                    key={idx}
+                    key={`${combo.comboId}-sub-${sub}`}
                     className="bg-zinc-800/80 border border-zinc-700/80 rounded-xl p-3 flex items-center space-x-3 text-xs font-medium text-white"
                   >
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -282,8 +282,8 @@ export const ComboDetailsPage: React.FC<ComboDetailsPageProps> = ({ comboId, onN
             <div className="flex flex-wrap gap-1.5 bg-white p-3.5 rounded-xl border border-zinc-200 items-center">
               <Tag className="w-3.5 h-3.5 text-zinc-400 mr-1" />
               <span className="text-xs font-medium text-zinc-500 mr-2">Tags:</span>
-              {combo.tags.map((t, idx) => (
-                <span key={idx} className="text-xs bg-zinc-100 text-zinc-700 px-2.5 py-0.5 rounded-full font-medium border border-zinc-200">
+              {combo.tags.map((t) => (
+                <span key={`${combo.comboId}-tag-${t}`} className="text-xs bg-zinc-100 text-zinc-700 px-2.5 py-0.5 rounded-full font-medium border border-zinc-200">
                   #{t}
                 </span>
               ))}
@@ -335,7 +335,7 @@ export const ComboDetailsPage: React.FC<ComboDetailsPageProps> = ({ comboId, onN
                     <div className="space-y-3 pt-2">
                       {combo.includedCourses.map((cName, i) => (
                         <div
-                          key={i}
+                          key={`${combo.comboId}-course-${cName}`}
                           className="bg-zinc-50 rounded-xl p-4 border border-zinc-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                         >
                           <div className="space-y-1">

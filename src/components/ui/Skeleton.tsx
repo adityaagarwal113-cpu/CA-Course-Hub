@@ -55,7 +55,7 @@ export const TableSkeleton: React.FC<{ rows?: number }> = ({ rows = 5 }) => (
   <div className="space-y-3 w-full">
     <Skeleton className="h-10 w-full rounded-xl" />
     {Array.from({ length: rows }).map((_, i) => (
-      <Skeleton key={i} className="h-14 w-full rounded-xl" />
+      <Skeleton key={`table-skeleton-row-${i}`} className="h-14 w-full rounded-xl" />
     ))}
   </div>
 );

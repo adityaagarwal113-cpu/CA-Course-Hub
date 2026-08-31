@@ -477,7 +477,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             {/* Items list */}
             <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
               {checkoutItems.map((item, idx) => (
-                <div key={idx} className="bg-slate-50 p-3 rounded-2xl border border-slate-100 space-y-1">
+                <div key={item.itemId || `checkout-item-${idx}-${item.title}`} className="bg-slate-50 p-3 rounded-2xl border border-slate-100 space-y-1">
                   <div className="flex justify-between items-start">
                     <span className="font-bold text-xs text-slate-900 line-clamp-1 flex-1 pr-2">{item.title}</span>
                     <span className="font-bold text-xs text-slate-900 shrink-0">

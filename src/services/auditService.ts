@@ -69,6 +69,10 @@ export const AuditService = {
     return newLog;
   },
 
+  logAudit(entry: Omit<AuditLog, 'logId' | 'timestamp'>): AuditLog {
+    return this.logAction(entry);
+  },
+
   getLogsByResource(resourceType: string, resourceId: string): AuditLog[] {
     return loadAuditLogs().filter(l => l.resourceType === resourceType && l.resourceId === resourceId);
   },

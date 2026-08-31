@@ -1,19 +1,22 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { UserProfile, UserRole, CALevel } from '../types';
+import { UserProfile, UserRole, CALevel, AdminRole } from '../types';
 
 interface AuthContextType {
   user: UserProfile | null;
   role: UserRole;
+  adminRole: AdminRole;
   isAuthenticated: boolean;
   isAdmin: boolean;
   isProvider: boolean;
   activeProviderId?: string;
-  login: (email: string, role?: UserRole, providerId?: string) => void;
+  login: (email: string, role?: UserRole, providerId?: string, adminRole?: AdminRole) => void;
   register: (profile: Partial<UserProfile> & { email: string; displayName: string }) => void;
   logout: () => void;
   toggleRole: () => void;
-  switchRole: (role: UserRole, providerId?: string) => void;
+  switchRole: (role: UserRole, providerId?: string, adminRole?: AdminRole) => void;
+  setAdminRole: (adminRole: AdminRole) => void;
   setTargetLevel: (level: CALevel) => void;
+  hasPermission: (requiredRole: AdminRole | AdminRole[]) => boolean;
 }
 
 const DEFAULT_STUDENT_USER: UserProfile = {
@@ -31,7 +34,7 @@ const DEFAULT_STUDENT_USER: UserProfile = {
 const DEFAULT_ADMIN_USER: UserProfile = {
   uid: 'adm_demo_1',
   email: 'admin@cacoursehub.in',
-  displayName: 'Aditya (Marketplace Admin)',
+  displayName: 'Aditya Agarwal (Super Admin)',
   role: 'admin',
   phone: '+91 98765 43210',
   city: 'New Delhi',
@@ -62,6 +65,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return DEFAULT_STUDENT_USER;
   });
 
+  const [activeAdminRole, setActiveAdminRole] = useState<AdminRole>(() => {
+    try {
+      const saved = localStorage.getItem('ca_hub_active_admin_role');
+      if (saved) return saved as AdminRole;
+    } catch (e) {
+      console.error(e);
+    }
+    return 'SUPER_ADMIN';
+  });
+
   useEffect(() => {
     if (user) {
       localStorage.setItem('ca_hub_current_user', JSON.stringify(user));
@@ -70,13 +83,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [user]);
 
-  const login = (email: string, role: UserRole = 'student', providerId?: string) => {
+  useEffect(() => {
+    localStorage.setItem('ca_hub_active_admin_role', activeAdminRole);
+  }, [activeAdminRole]);
+
+  const login = (email: string, role: UserRole = 'student', providerId?: string, adminRole: AdminRole = 'SUPER_ADMIN') => {
     if (role === 'admin' || email.toLowerCase().includes('admin')) {
       setUser({
         ...DEFAULT_ADMIN_USER,
         email,
         displayName: 'Marketplace Administrator'
       });
+      setActiveAdminRole(adminRole);
     } else if (role === 'provider' || email.toLowerCase().includes('partner') || email.toLowerCase().includes('provider')) {
       setUser({
         ...DEFAULT_PROVIDER_USER,
@@ -115,9 +133,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   };
 
-  const switchRole = (newRole: UserRole, providerId: string = 'prov_vsmart') => {
+  const switchRole = (newRole: UserRole, providerId: string = 'prov_vsmart', adminRole: AdminRole = 'SUPER_ADMIN') => {
     if (newRole === 'admin') {
       setUser(DEFAULT_ADMIN_USER);
+      setActiveAdminRole(adminRole);
     } else if (newRole === 'provider') {
       setUser({
         ...DEFAULT_PROVIDER_USER,
@@ -141,10 +160,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const setAdminRole = (newRole: AdminRole) => {
+    setActiveAdminRole(newRole);
+  };
+
   const setTargetLevel = (level: CALevel) => {
     if (user) {
       setUser({ ...user, targetLevel: level });
     }
+  };
+
+  const hasPermission = (requiredRole: AdminRole | AdminRole[]): boolean => {
+    if (!user || user.role !== 'admin') return false;
+    if (activeAdminRole === 'SUPER_ADMIN') return true;
+    if (Array.isArray(requiredRole)) {
+      return requiredRole.includes(activeAdminRole) || requiredRole.includes('SUPER_ADMIN');
+    }
+    return activeAdminRole === requiredRole;
   };
 
   const role: UserRole = user?.role || 'student';
@@ -158,6 +190,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         role,
+        adminRole: activeAdminRole,
         isAuthenticated,
         isAdmin,
         isProvider,
@@ -167,7 +200,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         logout,
         toggleRole,
         switchRole,
+        setAdminRole,
         setTargetLevel,
+        hasPermission,
       }}
     >
       {children}
@@ -182,4 +217,5 @@ export function useAuth() {
   }
   return context;
 }
+
 

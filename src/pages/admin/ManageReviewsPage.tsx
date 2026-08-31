@@ -138,10 +138,10 @@ export const ManageReviewsPage: React.FC<ManageReviewsPageProps> = ({ onNavigate
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2 mb-2">
                 <div className="flex items-center gap-0.5 text-amber-400">
-                  {[...Array(5)].map((_, idx) => (
+                  {[1, 2, 3, 4, 5].map((starNum) => (
                     <Star
-                      key={idx}
-                      className={`w-4 h-4 ${idx < r.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}`}
+                      key={`${r.reviewId}-star-${starNum}`}
+                      className={`w-4 h-4 ${starNum <= r.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-200'}`}
                     />
                   ))}
                 </div>

@@ -250,13 +250,16 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
               <td className="p-4 font-semibold text-slate-700 bg-slate-50/50 sticky left-0 z-10">
                 CA Curriculum Level
               </td>
-              {allItems.map(({ item }) => (
-                <td key={item.mrp + item.partnerPrice + 'lvl'} className="p-4 border-l border-slate-200 font-medium text-slate-900">
-                  <span className="px-2.5 py-1 bg-slate-100 rounded-md text-xs font-semibold text-slate-800">
-                    {item.level}
-                  </span>
-                </td>
-              ))}
+              {allItems.map(({ item, type }) => {
+                const id = type === 'course' ? (item as Course).courseId : (item as Combo).comboId;
+                return (
+                  <td key={`${id}-lvl`} className="p-4 border-l border-slate-200 font-medium text-slate-900">
+                    <span className="px-2.5 py-1 bg-slate-100 rounded-md text-xs font-semibold text-slate-800">
+                      {item.level}
+                    </span>
+                  </td>
+                );
+              })}
             </tr>
 
             {/* Faculty */}
@@ -264,14 +267,17 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
               <td className="p-4 font-semibold text-slate-700 bg-slate-50/50 sticky left-0 z-10">
                 Faculty Mentor(s)
               </td>
-              {allItems.map(({ item }) => (
-                <td key={item.facultyName + 'fac'} className="p-4 border-l border-slate-200 font-semibold text-slate-900">
-                  <div className="flex items-center gap-2">
-                    <User className="w-4 h-4 text-indigo-500 shrink-0" />
-                    <span>{item.facultyName}</span>
-                  </div>
-                </td>
-              ))}
+              {allItems.map(({ item, type }) => {
+                const id = type === 'course' ? (item as Course).courseId : (item as Combo).comboId;
+                return (
+                  <td key={`${id}-fac`} className="p-4 border-l border-slate-200 font-semibold text-slate-900">
+                    <div className="flex items-center gap-2">
+                      <User className="w-4 h-4 text-indigo-500 shrink-0" />
+                      <span>{item.facultyName}</span>
+                    </div>
+                  </td>
+                );
+              })}
             </tr>
 
             {/* Provider */}
@@ -279,14 +285,17 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
               <td className="p-4 font-semibold text-slate-700 bg-slate-50/50 sticky left-0 z-10">
                 Authorized Provider
               </td>
-              {allItems.map(({ item }) => (
-                <td key={item.providerId + 'prov'} className="p-4 border-l border-slate-200 text-slate-700">
-                  <div className="flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-slate-400 shrink-0" />
-                    <span>{item.providerName || 'Authorized Partner'}</span>
-                  </div>
-                </td>
-              ))}
+              {allItems.map(({ item, type }) => {
+                const id = type === 'course' ? (item as Course).courseId : (item as Combo).comboId;
+                return (
+                  <td key={`${id}-prov`} className="p-4 border-l border-slate-200 text-slate-700">
+                    <div className="flex items-center gap-2">
+                      <Building2 className="w-4 h-4 text-slate-400 shrink-0" />
+                      <span>{item.providerName || 'Authorized Partner'}</span>
+                    </div>
+                  </td>
+                );
+              })}
             </tr>
 
             {/* Subject(s) */}
@@ -294,13 +303,16 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
               <td className="p-4 font-semibold text-slate-700 bg-slate-50/50 sticky left-0 z-10">
                 Subject Coverage
               </td>
-              {allItems.map(({ item, type }) => (
-                <td key={item.attempt + 'sub'} className="p-4 border-l border-slate-200 text-slate-800 font-medium">
-                  {type === 'course' 
-                    ? (item as Course).subject 
-                    : (item as Combo).subjects?.join(', ') || 'Multi-Subject Combo'}
-                </td>
-              ))}
+              {allItems.map(({ item, type }) => {
+                const id = type === 'course' ? (item as Course).courseId : (item as Combo).comboId;
+                return (
+                  <td key={`${id}-sub`} className="p-4 border-l border-slate-200 text-slate-800 font-medium">
+                    {type === 'course' 
+                      ? (item as Course).subject 
+                      : (item as Combo).subjects?.join(', ') || 'Multi-Subject Combo'}
+                  </td>
+                );
+              })}
             </tr>
 
             {/* Target Exam Attempt */}
@@ -308,14 +320,17 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
               <td className="p-4 font-semibold text-slate-700 bg-slate-50/50 sticky left-0 z-10">
                 Exam Attempt Target
               </td>
-              {allItems.map(({ item }) => (
-                <td key={item.attempt + 'att'} className="p-4 border-l border-slate-200 text-slate-800">
-                  <div className="flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4 text-amber-500 shrink-0" />
-                    <span>{item.attempt}</span>
-                  </div>
-                </td>
-              ))}
+              {allItems.map(({ item, type }) => {
+                const id = type === 'course' ? (item as Course).courseId : (item as Combo).comboId;
+                return (
+                  <td key={`${id}-att`} className="p-4 border-l border-slate-200 text-slate-800">
+                    <div className="flex items-center gap-1.5">
+                      <Calendar className="w-4 h-4 text-amber-500 shrink-0" />
+                      <span>{item.attempt}</span>
+                    </div>
+                  </td>
+                );
+              })}
             </tr>
 
             {/* Delivery Mode */}
@@ -323,11 +338,14 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
               <td className="p-4 font-semibold text-slate-700 bg-slate-50/50 sticky left-0 z-10">
                 Lecture Mode
               </td>
-              {allItems.map(({ item }) => (
-                <td key={item.mode + 'mod'} className="p-4 border-l border-slate-200 text-slate-800">
-                  <span className="font-medium text-slate-900">{item.mode}</span>
-                </td>
-              ))}
+              {allItems.map(({ item, type }) => {
+                const id = type === 'course' ? (item as Course).courseId : (item as Combo).comboId;
+                return (
+                  <td key={`${id}-mod`} className="p-4 border-l border-slate-200 text-slate-800">
+                    <span className="font-medium text-slate-900">{item.mode}</span>
+                  </td>
+                );
+              })}
             </tr>
 
             {/* Validity Duration */}
@@ -335,14 +353,17 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
               <td className="p-4 font-semibold text-slate-700 bg-slate-50/50 sticky left-0 z-10">
                 Validity Access
               </td>
-              {allItems.map(({ item }) => (
-                <td key={item.validity + 'val'} className="p-4 border-l border-slate-200 text-slate-800 font-semibold">
-                  <div className="flex items-center gap-1.5 text-indigo-700">
-                    <Clock className="w-4 h-4" />
-                    <span>{item.validity}</span>
-                  </div>
-                </td>
-              ))}
+              {allItems.map(({ item, type }) => {
+                const id = type === 'course' ? (item as Course).courseId : (item as Combo).comboId;
+                return (
+                  <td key={`${id}-val`} className="p-4 border-l border-slate-200 text-slate-800 font-semibold">
+                    <div className="flex items-center gap-1.5 text-indigo-700">
+                      <Clock className="w-4 h-4" />
+                      <span>{item.validity}</span>
+                    </div>
+                  </td>
+                );
+              })}
             </tr>
 
             {/* Views Allowed */}
@@ -350,14 +371,17 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
               <td className="p-4 font-semibold text-slate-700 bg-slate-50/50 sticky left-0 z-10">
                 Playback Views
               </td>
-              {allItems.map(({ item }) => (
-                <td key={item.views + 'viw'} className="p-4 border-l border-slate-200 text-slate-800">
-                  <div className="flex items-center gap-1.5">
-                    <Eye className="w-4 h-4 text-emerald-600" />
-                    <span>{item.views}</span>
-                  </div>
-                </td>
-              ))}
+              {allItems.map(({ item, type }) => {
+                const id = type === 'course' ? (item as Course).courseId : (item as Combo).comboId;
+                return (
+                  <td key={`${id}-viw`} className="p-4 border-l border-slate-200 text-slate-800">
+                    <div className="flex items-center gap-1.5">
+                      <Eye className="w-4 h-4 text-emerald-600" />
+                      <span>{item.views}</span>
+                    </div>
+                  </td>
+                );
+              })}
             </tr>
 
             {/* Study Material / Books */}
@@ -365,14 +389,17 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
               <td className="p-4 font-semibold text-slate-700 bg-slate-50/50 sticky left-0 z-10">
                 Books & Notes Included
               </td>
-              {allItems.map(({ item }) => (
-                <td key={item.mrp + 'bks'} className="p-4 border-l border-slate-200 text-slate-700 text-xs">
-                  <div className="flex items-start gap-1.5">
-                    <FileText className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-                    <span>{item.booksIncluded || 'Hardcopy Textbooks & Revision Compilers Included'}</span>
-                  </div>
-                </td>
-              ))}
+              {allItems.map(({ item, type }) => {
+                const id = type === 'course' ? (item as Course).courseId : (item as Combo).comboId;
+                return (
+                  <td key={`${id}-bks`} className="p-4 border-l border-slate-200 text-slate-700 text-xs">
+                    <div className="flex items-start gap-1.5">
+                      <FileText className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                      <span>{item.booksIncluded || 'Hardcopy Textbooks & Revision Compilers Included'}</span>
+                    </div>
+                  </td>
+                );
+              })}
             </tr>
 
             {/* Language */}
@@ -380,11 +407,14 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
               <td className="p-4 font-semibold text-slate-700 bg-slate-50/50 sticky left-0 z-10">
                 Delivery Language
               </td>
-              {allItems.map(({ item }) => (
-                <td key={item.partnerPrice + 'lng'} className="p-4 border-l border-slate-200 text-slate-700">
-                  {item.language || 'Hinglish (Hindi + English)'}
-                </td>
-              ))}
+              {allItems.map(({ item, type }) => {
+                const id = type === 'course' ? (item as Course).courseId : (item as Combo).comboId;
+                return (
+                  <td key={`${id}-lng`} className="p-4 border-l border-slate-200 text-slate-700">
+                    {item.language || 'Hinglish (Hindi + English)'}
+                  </td>
+                );
+              })}
             </tr>
 
             {/* Direct Details Link */}
@@ -395,7 +425,7 @@ export const ComparePage: React.FC<ComparePageProps> = ({ onNavigate }) => {
               {allItems.map(({ item, type }) => {
                 const id = type === 'course' ? (item as Course).courseId : (item as Combo).comboId;
                 return (
-                  <td key={id + 'dtl'} className="p-4 border-l border-slate-200">
+                  <td key={`${id}-dtl`} className="p-4 border-l border-slate-200">
                     <button
                       onClick={() => {
                         if (type === 'course') {

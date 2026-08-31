@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Search, 
   Sparkles, 
@@ -18,18 +18,27 @@ import {
   ChevronRight,
   ChevronDown,
   HelpCircle,
-  MessageSquare,
-  Lock,
+  Clock,
+  Scale,
+  GraduationCap,
   Headphones,
-  Check
+  Tag,
+  TrendingDown
 } from 'lucide-react';
-import { PageView, CALevel } from '../types';
+import { PageView, CALevel, Course, Combo, Faculty, HeroBannerConfig } from '../types';
 import { DataService } from '../services/dataService';
 import { CourseCard } from '../components/CourseCard';
 import { ComboCard } from '../components/ComboCard';
 import { FacultyCard } from '../components/FacultyCard';
-import { LevelBadge, DiscountBadge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { LatestUpdatesSection } from '../components/home/LatestUpdatesSection';
+import { ResourcesSection } from '../components/home/ResourcesSection';
+import { TrustSection } from '../components/home/TrustSection';
+import { HowItWorksSection } from '../components/home/HowItWorksSection';
+import { TestimonialsSection } from '../components/home/TestimonialsSection';
+import { FaqSection } from '../components/home/FaqSection';
+import { SupportCtaSection } from '../components/home/SupportCtaSection';
+import { NewsletterSection } from '../components/home/NewsletterSection';
 
 interface HomePageProps {
   onNavigate: (page: PageView, params?: any) => void;
@@ -44,23 +53,46 @@ export const HomePage: React.FC<HomePageProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [heroBanner, setHeroBanner] = useState<HeroBannerConfig>(DataService.getHeroBanner());
+  
+  const [popularCourses, setPopularCourses] = useState<Course[]>([]);
+  const [bestValueCourses, setBestValueCourses] = useState<Course[]>([]);
+  const [priceDrops, setPriceDrops] = useState<Course[]>([]);
+  const [recentCourses, setRecentCourses] = useState<Course[]>([]);
+  const [recentlyViewed, setRecentlyViewed] = useState<Course[]>([]);
+  const [combos, setCombos] = useState<Combo[]>([]);
+  const [faculties, setFaculties] = useState<Faculty[]>([]);
+  const [compareCount, setCompareCount] = useState(0);
 
-  // Dynamic filtered lists from DataService
-  const allCourses = DataService.getCourses();
-  const allCombos = DataService.getCombos();
-  const allFaculties = DataService.getFaculties();
-  const allProviders = DataService.getProviders();
+  const loadData = () => {
+    setHeroBanner(DataService.getHeroBanner());
+    const level = selectedLevel === 'All' ? undefined : selectedLevel;
+    setPopularCourses(DataService.getPopularCourses(level, 4));
+    setBestValueCourses(DataService.getBestValueCourses(level, 4));
+    setPriceDrops(DataService.getRecentPriceDrops(level, 4));
+    setRecentlyViewed(DataService.getRecentlyViewed());
+    setCompareCount(DataService.getCompareCount());
+    
+    // Combos filtered by level
+    const allCombos = DataService.getCombos().filter(cb => cb.active !== false);
+    setCombos(level ? allCombos.filter(cb => cb.level === level).slice(0, 2) : allCombos.slice(0, 2));
 
-  // Filter courses by level if selected
-  const levelFilteredCourses = selectedLevel === 'All'
-    ? allCourses
-    : allCourses.filter(c => c.level === selectedLevel);
+    // Faculty list
+    setFaculties(DataService.getFaculties().slice(0, 4));
 
-  const popularCourses = levelFilteredCourses.filter(c => c.featured || (c.averageRating && c.averageRating >= 4.7)).slice(0, 4);
-  const bestCombos = (selectedLevel === 'All' ? allCombos : allCombos.filter(c => c.level === selectedLevel)).slice(0, 2);
-  const popularFaculties = allFaculties.slice(0, 4);
-  const topDiscounts = [...levelFilteredCourses].sort((a, b) => b.discountPercentage - a.discountPercentage).slice(0, 4);
-  const newBatches = [...levelFilteredCourses].reverse().slice(0, 4);
+    // Newest batches
+    const allCourses = DataService.getCourses().filter(c => c.active !== false);
+    const lvlCourses = level ? allCourses.filter(c => c.level === level) : allCourses;
+    setRecentCourses([...lvlCourses].reverse().slice(0, 4));
+  };
+
+  useEffect(() => {
+    loadData();
+    const unsub = DataService.subscribeToData?.(loadData);
+    return () => {
+      if (unsub) unsub();
+    };
+  }, [selectedLevel]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,10 +110,12 @@ export const HomePage: React.FC<HomePageProps> = ({
     'Advanced Accounting'
   ];
 
+  const providers = DataService.getProviders();
+
   const faqs = [
     {
       q: 'How does CA Course Hub offer lower partner prices?',
-      a: 'We are official bulk distribution partners for top CA faculties and institutes (VSmart Academy, Aldine CA, BB Virtuals, etc.). Because we process thousands of student enrollments directly, we pass authorized institutional discounts and special combo pricing directly to CA students without middleman markups.'
+      a: 'We are official authorized bulk distribution partners for top CA faculties and institutes (VSmart Academy, Aldine CA, BB Virtuals, etc.). Because we process thousands of student enrollments directly, we pass authorized institutional discounts and special combo pricing directly to CA students without middleman markups.'
     },
     {
       q: 'When and how do I receive my lecture serial key and software?',
@@ -130,42 +164,45 @@ export const HomePage: React.FC<HomePageProps> = ({
   ];
 
   return (
-    <div className="space-y-16 sm:space-y-24 pb-16">
-      {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 text-white pt-12 pb-20 sm:pt-16 sm:pb-28">
-        {/* Subtle Background Geometry */}
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#818cf8_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
-        <div className="absolute -top-40 -right-40 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          {/* Trust Pill */}
-          <div className="inline-flex items-center space-x-2 bg-indigo-500/20 border border-indigo-400/30 px-3.5 py-1.5 rounded-full text-indigo-300 text-xs font-bold tracking-wide backdrop-blur-md">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>India&rsquo;s Leading Authorized CA Education Marketplace</span>
+    <div className="min-h-screen bg-[#FAF9F6] text-zinc-900 pb-20 space-y-14 sm:space-y-20">
+      {/* 1. DYNAMIC HERO SECTION */}
+      <section className="relative overflow-hidden bg-zinc-950 text-white pt-12 pb-16 sm:pt-16 sm:pb-24 border-b border-zinc-800">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-7 relative z-10">
+          
+          {/* Badge Tag */}
+          <div className="inline-flex items-center space-x-2 bg-zinc-900 border border-zinc-800 px-3.5 py-1.5 rounded-full text-amber-400 text-xs font-bold tracking-wide">
+            <Sparkles className="w-4 h-4 text-amber-400" />
+            <span>{heroBanner.badgeText || 'ICAI NEW SCHEME 2026–2027 CURRICULUM'}</span>
           </div>
 
-          {/* Main Hero Typography */}
-          <div className="space-y-4 max-w-4xl mx-auto">
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight sm:leading-[1.15]">
-              Find the right CA course at a <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-indigo-200 to-emerald-300">better price</span>.
+          {/* Heading */}
+          <div className="space-y-3 max-w-4xl mx-auto">
+            <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight">
+              {heroBanner.title ? (
+                heroBanner.title
+              ) : (
+                <>
+                  Find the right CA course at a{' '}
+                  <span className="text-amber-400 italic">partner price</span>.
+                </>
+              )}
             </h1>
-            <p className="text-base sm:text-xl text-slate-300 font-sans max-w-2xl mx-auto font-normal leading-relaxed">
-              Compare faculties, courses and partner prices in one place. Instant official LMS serial keys and doorstep courier books.
+            <p className="text-sm sm:text-lg text-zinc-300 font-sans max-w-2xl mx-auto leading-relaxed">
+              {heroBanner.subtitle || 'Compare faculties, courses, and partner prices in one place. Direct LMS serial keys and doorstep textbook dispatch.'}
             </p>
           </div>
 
           {/* Level Switcher Selector Tabs */}
           <div className="flex justify-center">
-            <div className="inline-flex p-1.5 bg-slate-800/90 border border-slate-700/80 rounded-2xl gap-1.5 shadow-lg backdrop-blur-md">
+            <div className="inline-flex p-1 bg-zinc-900 border border-zinc-800 rounded-2xl gap-1 shadow-md">
               {(['All', 'CA Final', 'CA Intermediate', 'CA Foundation'] as const).map(lvl => (
                 <button
                   key={lvl}
                   onClick={() => onSelectLevel(lvl)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
+                  className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     selectedLevel === lvl
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/40'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-700/50'
+                      ? 'bg-amber-400 text-zinc-950 shadow-sm font-extrabold'
+                      : 'text-zinc-400 hover:text-white hover:bg-zinc-800'
                   }`}
                 >
                   {lvl === 'All' ? 'All Levels' : lvl}
@@ -178,31 +215,31 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="max-w-2xl mx-auto">
             <form
               onSubmit={handleSearchSubmit}
-              className="relative flex items-center bg-white rounded-2xl p-2 shadow-2xl border border-slate-100 focus-within:ring-4 focus-within:ring-indigo-500/20 transition-all"
+              className="relative flex items-center bg-white rounded-2xl p-2 shadow-xl border border-zinc-200 focus-within:ring-2 focus-within:ring-zinc-900 transition-all"
             >
-              <div className="pl-3.5 pr-2 text-slate-400">
+              <div className="pl-3.5 pr-2 text-zinc-400">
                 <Search className="w-5 h-5" />
               </div>
               <input
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search subject, faculty or course..."
-                className="w-full bg-transparent text-slate-900 placeholder:text-slate-400 text-sm sm:text-base font-medium focus:outline-none py-2"
+                placeholder="Search subject, faculty, code (e.g. FR, Singhal, BB Sir)..."
+                className="w-full bg-transparent text-zinc-900 placeholder:text-zinc-400 text-xs sm:text-sm font-medium focus:outline-none py-2"
               />
               <Button
                 type="submit"
                 variant="primary"
                 size="md"
-                className="rounded-xl px-5 py-2.5 font-bold shrink-0"
+                className="rounded-xl px-5 py-2 text-xs font-bold shrink-0"
               >
                 Search
               </Button>
             </form>
 
             {/* Quick Suggested Tags */}
-            <div className="flex items-center justify-center flex-wrap gap-2 pt-3 text-xs text-slate-400">
-              <span className="font-semibold text-slate-300">Popular:</span>
+            <div className="flex items-center justify-center flex-wrap gap-1.5 pt-3 text-xs text-zinc-400">
+              <span className="font-semibold text-zinc-400">Popular:</span>
               {quickSearchTags.map(tag => (
                 <button
                   key={tag}
@@ -210,7 +247,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     setSearchQuery(tag);
                     onNavigate('all-courses', { search: tag, level: selectedLevel });
                   }}
-                  className="bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white px-2.5 py-1 rounded-lg border border-slate-700 transition cursor-pointer text-[11px]"
+                  className="bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white px-2.5 py-1 rounded-lg border border-zinc-800 transition cursor-pointer text-[11px]"
                 >
                   {tag}
                 </button>
@@ -219,62 +256,178 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {/* Trust Guarantees Bar */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6 max-w-4xl mx-auto text-left">
-            <div className="bg-slate-800/60 border border-slate-700/60 p-3.5 rounded-2xl backdrop-blur-xs flex items-center space-x-3">
-              <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-300 shrink-0">
-                <ShieldCheck className="w-5 h-5 text-emerald-400" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 pt-6 max-w-4xl mx-auto text-left">
+            <div className="bg-zinc-900/90 border border-zinc-800 p-3.5 rounded-2xl flex items-center space-x-3">
+              <div className="p-2 rounded-xl bg-zinc-800 text-emerald-400 shrink-0">
+                <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
                 <h5 className="font-bold text-xs text-white">100% Genuine Keys</h5>
-                <p className="text-[11px] text-slate-400">Direct from institutes</p>
+                <p className="text-[11px] text-zinc-400">Direct LMS activation</p>
               </div>
             </div>
 
-            <div className="bg-slate-800/60 border border-slate-700/60 p-3.5 rounded-2xl backdrop-blur-xs flex items-center space-x-3">
-              <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-300 shrink-0">
-                <Percent className="w-5 h-5 text-emerald-400" />
+            <div className="bg-zinc-900/90 border border-zinc-800 p-3.5 rounded-2xl flex items-center space-x-3">
+              <div className="p-2 rounded-xl bg-zinc-800 text-amber-400 shrink-0">
+                <Percent className="w-5 h-5" />
               </div>
               <div>
-                <h5 className="font-bold text-xs text-white">Lowest Partner Rates</h5>
-                <p className="text-[11px] text-slate-400">Save up to 40%</p>
+                <h5 className="font-bold text-xs text-white">Partner Pricing</h5>
+                <p className="text-[11px] text-zinc-400">Save up to 40%</p>
               </div>
             </div>
 
-            <div className="bg-slate-800/60 border border-slate-700/60 p-3.5 rounded-2xl backdrop-blur-xs flex items-center space-x-3">
-              <div className="p-2 rounded-xl bg-purple-500/20 text-purple-300 shrink-0">
-                <Truck className="w-5 h-5 text-purple-400" />
+            <div className="bg-zinc-900/90 border border-zinc-800 p-3.5 rounded-2xl flex items-center space-x-3">
+              <div className="p-2 rounded-xl bg-zinc-800 text-purple-400 shrink-0">
+                <Truck className="w-5 h-5" />
               </div>
               <div>
-                <h5 className="font-bold text-xs text-white">Express Delivery</h5>
-                <p className="text-[11px] text-slate-400">Tracked book courier</p>
+                <h5 className="font-bold text-xs text-white">Courier Delivery</h5>
+                <p className="text-[11px] text-zinc-400">Tracked book parcels</p>
               </div>
             </div>
 
-            <div className="bg-slate-800/60 border border-slate-700/60 p-3.5 rounded-2xl backdrop-blur-xs flex items-center space-x-3">
-              <div className="p-2 rounded-xl bg-amber-500/20 text-amber-300 shrink-0">
-                <Headphones className="w-5 h-5 text-amber-400" />
+            <div className="bg-zinc-900/90 border border-zinc-800 p-3.5 rounded-2xl flex items-center space-x-3">
+              <div className="p-2 rounded-xl bg-zinc-800 text-blue-400 shrink-0">
+                <Headphones className="w-5 h-5" />
               </div>
               <div>
-                <h5 className="font-bold text-xs text-white">Faculty Doubt Support</h5>
-                <p className="text-[11px] text-slate-400">Telegram & live sessions</p>
+                <h5 className="font-bold text-xs text-white">Faculty Support</h5>
+                <p className="text-[11px] text-zinc-400">Telegram doubt groups</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Main Content Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
-        
-        {/* SECTION 1: POPULAR COURSES */}
-        <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/80 pb-4">
-            <div>
-              <div className="flex items-center space-x-2 text-indigo-600 text-xs font-bold uppercase tracking-wider mb-1">
-                <Sparkles className="w-4 h-4" />
-                <span>Verified High-Rating Batches</span>
+      {/* Main Content Body */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+
+        {/* RECENTLY VIEWED PRODUCTS SHELF (if any) */}
+        {recentlyViewed.length > 0 && (
+          <section className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <Clock className="w-5 h-5 text-zinc-700" />
+                <h3 className="font-serif font-bold text-lg text-zinc-900">
+                  Recently Viewed by You
+                </h3>
               </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <span className="text-xs text-zinc-400 font-medium">Continue where you left off</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {recentlyViewed.map(course => (
+                <CourseCard
+                  key={course.courseId}
+                  course={course}
+                  onNavigate={onNavigate}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* SECTION 1: EXAM ATTEMPT QUICK HUBS */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">
+                Exam Attempt Hubs
+              </h2>
+              <p className="text-xs text-zinc-500 mt-0.5">
+                Targeted curriculum roadmaps, faculty combinations, and attempt bundles
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div
+              onClick={() => onNavigate('exam-hub', { level: 'CA Final', attempt: 'May 2027' })}
+              className="p-5 bg-white rounded-2xl border border-zinc-200 hover:border-zinc-900 transition-all cursor-pointer group shadow-xs hover:shadow-md space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="w-9 h-9 rounded-xl bg-zinc-900 text-white flex items-center justify-center font-bold text-xs">
+                  CF
+                </span>
+                <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                  New Scheme
+                </span>
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-base text-zinc-900 group-hover:text-amber-600 transition-colors">
+                  CA Final Hub
+                </h3>
+                <p className="text-xs text-zinc-500 mt-1 leading-relaxed">
+                  Financial Reporting, AFM, Audit, Direct Tax & IDT regular & fast-track batches.
+                </p>
+              </div>
+              <div className="flex items-center text-xs font-bold text-zinc-900 pt-1 group-hover:translate-x-1 transition-transform">
+                <span>Explore CA Final Batches →</span>
+              </div>
+            </div>
+
+            <div
+              onClick={() => onNavigate('exam-hub', { level: 'CA Intermediate', attempt: 'Nov 2026' })}
+              className="p-5 bg-white rounded-2xl border border-zinc-200 hover:border-zinc-900 transition-all cursor-pointer group shadow-xs hover:shadow-md space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="w-9 h-9 rounded-xl bg-indigo-900 text-white flex items-center justify-center font-bold text-xs">
+                  CI
+                </span>
+                <span className="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                  Group 1 & 2
+                </span>
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-base text-zinc-900 group-hover:text-indigo-600 transition-colors">
+                  CA Intermediate Hub
+                </h3>
+                <p className="text-xs text-zinc-500 mt-1 leading-relaxed">
+                  Adv Accounting, Corporate Law, Costing, Taxation, Audit & FM-SM bundles.
+                </p>
+              </div>
+              <div className="flex items-center text-xs font-bold text-zinc-900 pt-1 group-hover:translate-x-1 transition-transform">
+                <span>Explore CA Inter Batches →</span>
+              </div>
+            </div>
+
+            <div
+              onClick={() => onNavigate('exam-hub', { level: 'CA Foundation', attempt: 'May 2026' })}
+              className="p-5 bg-white rounded-2xl border border-zinc-200 hover:border-zinc-900 transition-all cursor-pointer group shadow-xs hover:shadow-md space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="w-9 h-9 rounded-xl bg-emerald-900 text-white flex items-center justify-center font-bold text-xs">
+                  FD
+                </span>
+                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  All 4 Papers
+                </span>
+              </div>
+              <div>
+                <h3 className="font-serif font-bold text-base text-zinc-900 group-hover:text-emerald-600 transition-colors">
+                  CA Foundation Hub
+                </h3>
+                <p className="text-xs text-zinc-500 mt-1 leading-relaxed">
+                  Accounting, Business Laws, Quantitative Aptitude & Business Economics.
+                </p>
+              </div>
+              <div className="flex items-center text-xs font-bold text-zinc-900 pt-1 group-hover:translate-x-1 transition-transform">
+                <span>Explore Foundation Batches →</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 2: POPULAR COURSES */}
+        <section className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-zinc-200 pb-3">
+            <div>
+              <div className="flex items-center space-x-2 text-amber-700 text-xs font-bold uppercase tracking-wider mb-0.5">
+                <Sparkles className="w-4 h-4" />
+                <span>Highest Student Enrollments</span>
+              </div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">
                 Popular Courses
               </h2>
             </div>
@@ -282,7 +435,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onNavigate('all-courses', { level: selectedLevel })}
+              onClick={() => onNavigate('all-courses', { level: selectedLevel, sortBy: 'popular' })}
               rightIcon={<ArrowRight className="w-4 h-4" />}
             >
               View All {selectedLevel !== 'All' ? `${selectedLevel} ` : ''}Courses
@@ -300,15 +453,15 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </section>
 
-        {/* SECTION 2: BEST COMBOS */}
-        <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/80 pb-4">
+        {/* SECTION 3: BEST VALUE COMBOS */}
+        <section className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-zinc-200 pb-3">
             <div>
-              <div className="flex items-center space-x-2 text-purple-600 text-xs font-bold uppercase tracking-wider mb-1">
+              <div className="flex items-center space-x-2 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-0.5">
                 <Layers className="w-4 h-4" />
-                <span>Maximum Savings & Unified Study Material</span>
+                <span>Save Up To 40% vs Single Purchases</span>
               </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">
                 Best Combos & Group Bundles
               </h2>
             </div>
@@ -324,7 +477,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {bestCombos.map(combo => (
+            {combos.map(combo => (
               <ComboCard
                 key={combo.comboId}
                 combo={combo}
@@ -334,16 +487,52 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </section>
 
-        {/* SECTION 3: POPULAR FACULTIES */}
-        <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/80 pb-4">
-            <div>
-              <div className="flex items-center space-x-2 text-amber-600 text-xs font-bold uppercase tracking-wider mb-1">
-                <Award className="w-4 h-4" />
-                <span>India&rsquo;s Foremost Mentors</span>
+        {/* SECTION 4: BIGGEST SAVINGS & PRICE DROPS */}
+        {priceDrops.length > 0 && (
+          <section className="space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-zinc-200 pb-3">
+              <div>
+                <div className="flex items-center space-x-2 text-emerald-700 text-xs font-bold uppercase tracking-wider mb-0.5">
+                  <TrendingDown className="w-4 h-4" />
+                  <span>Recent Partner Rate Reductions</span>
+                </div>
+                <h2 className="font-serif text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">
+                  Biggest Savings & Price Drops
+                </h2>
               </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Popular Faculties
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onNavigate('all-courses', { sortBy: 'discount', level: selectedLevel })}
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+              >
+                View Highest Discounts
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {priceDrops.map(course => (
+                <CourseCard
+                  key={course.courseId}
+                  course={course}
+                  onNavigate={onNavigate}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* SECTION 5: POPULAR FACULTY MENTORS */}
+        <section className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-zinc-200 pb-3">
+            <div>
+              <div className="flex items-center space-x-2 text-amber-700 text-xs font-bold uppercase tracking-wider mb-0.5">
+                <Award className="w-4 h-4" />
+                <span>India&rsquo;s Foremost Chartered Educators</span>
+              </div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">
+                Top Faculty Mentors
               </h2>
             </div>
 
@@ -358,7 +547,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {popularFaculties.map(faculty => (
+            {faculties.map(faculty => (
               <FacultyCard
                 key={faculty.facultyId}
                 faculty={faculty}
@@ -368,286 +557,65 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </section>
 
-        {/* SECTION 4: BIGGEST DISCOUNTS */}
-        <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/80 pb-4">
+        {/* SECTION 6: LATEST UPDATES (ICAI & BATCH ANNOUNCEMENTS) */}
+        <LatestUpdatesSection onNavigate={onNavigate} />
+
+        {/* SECTION 7: STUDY GUIDES & FACULTY COMPARISON MATRIX */}
+        <ResourcesSection onNavigate={onNavigate} />
+
+        {/* SECTION 8: 6 TRUST PILLARS */}
+        <TrustSection />
+
+        {/* SECTION 9: 7-STEP HOW IT WORKS */}
+        <HowItWorksSection onNavigate={onNavigate} />
+
+        {/* SECTION 10: AUTHORIZED PARTNERS */}
+        <section className="bg-zinc-900 text-white rounded-2xl p-6 sm:p-10 border border-zinc-800 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center space-x-2 text-rose-600 text-xs font-bold uppercase tracking-wider mb-1">
-                <Flame className="w-4 h-4" />
-                <span>Limited-Time Institutional Offers</span>
-              </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Biggest Discounts
-              </h2>
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-400 block mb-1">
+                Official Distribution Network
+              </span>
+              <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white">
+                Authorized Institute Partners
+              </h3>
             </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNavigate('all-courses', { sortBy: 'discount', level: selectedLevel })}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-            >
-              View All Discounted Batches
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {topDiscounts.map(course => (
-              <CourseCard
-                key={course.courseId}
-                course={course}
-                onNavigate={onNavigate}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* SECTION 5: NEW BATCHES */}
-        <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200/80 pb-4">
-            <div>
-              <div className="flex items-center space-x-2 text-emerald-600 text-xs font-bold uppercase tracking-wider mb-1">
-                <Zap className="w-4 h-4" />
-                <span>Freshly Recorded for Upcoming Attempts</span>
-              </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                New Courses & Batches
-              </h2>
-            </div>
-
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onNavigate('all-courses', { sortBy: 'newest', level: selectedLevel })}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-            >
-              View Latest Batches
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {newBatches.map(course => (
-              <CourseCard
-                key={course.courseId}
-                course={course}
-                onNavigate={onNavigate}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* SECTION 6: HOW IT WORKS (4 STEPS) */}
-        <section className="bg-slate-50 rounded-3xl p-8 sm:p-12 border border-slate-200/80 space-y-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-extrabold text-indigo-600 uppercase tracking-wider">
-              Seamless Student Journey
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-slate-900">
-              How CA Course Hub Works
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600">
-              Enrolling in your preferred CA coaching is fast, transparent, and completely digitized.
+            <p className="text-xs text-zinc-400 max-w-sm">
+              We work directly with faculty academies to eliminate fake keys and provide direct doorstep book fulfillment.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-4">
-            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-3 relative">
-              <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
-                1
-              </div>
-              <h4 className="font-serif font-bold text-base text-slate-900">
-                Choose Batch & Mode
-              </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Compare faculties, select Google Drive / Pen Drive mode, choose your attempt date and view duration.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-3 relative">
-              <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
-                2
-              </div>
-              <h4 className="font-serif font-bold text-base text-slate-900">
-                Instant UPI Payment
-              </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Pay using GPay, PhonePe, Paytm, or BHIM QR code with 0% extra gateway fees and instant receipt generation.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-3 relative">
-              <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
-                3
-              </div>
-              <h4 className="font-serif font-bold text-base text-slate-900">
-                Get Serial Key & Links
-              </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Receive official LMS serial keys, player installation guide, and Google Drive links instantly in your student portal.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-3 relative">
-              <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
-                4
-              </div>
-              <h4 className="font-serif font-bold text-base text-slate-900">
-                Books Delivered & Study
-              </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Hardcopy textbook sets dispatched via express courier with live AWB tracking. Join official faculty Telegram doubt groups.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 7: WHY CHOOSE US */}
-        <section className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-8 sm:p-12 border border-slate-800 shadow-xl space-y-8 relative overflow-hidden">
-          <div className="relative z-10 max-w-2xl space-y-2">
-            <span className="text-xs font-extrabold text-indigo-400 uppercase tracking-wider">
-              Authorized Education Distribution
-            </span>
-            <h2 className="font-serif text-2xl sm:text-4xl font-bold text-white">
-              Why CA Students Trust Us
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              We work directly with authorized institutes to eliminate uncertainty, fake keys, and delayed book shipments.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-2 relative z-10">
-            <div className="bg-slate-800/80 border border-slate-700/80 p-6 rounded-2xl space-y-3">
-              <ShieldCheck className="w-8 h-8 text-emerald-400" />
-              <h4 className="font-serif font-bold text-base text-white">100% Genuine Serial Keys</h4>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Direct integration with faculty player servers. Never risk account bans or revoked software licenses.
-              </p>
-            </div>
-
-            <div className="bg-slate-800/80 border border-slate-700/80 p-6 rounded-2xl space-y-3">
-              <Percent className="w-8 h-8 text-indigo-400" />
-              <h4 className="font-serif font-bold text-base text-white">Price Transparency</h4>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Compare MRP vs Partner Price side-by-side. Get the best combo bundles with guaranteed highest discounts.
-              </p>
-            </div>
-
-            <div className="bg-slate-800/80 border border-slate-700/80 p-6 rounded-2xl space-y-3">
-              <Truck className="w-8 h-8 text-purple-400" />
-              <h4 className="font-serif font-bold text-base text-white">Direct Courier Dispatch</h4>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Books shipped directly from faculty warehouses with automated SMS alerts and live AWB tracking.
-              </p>
-            </div>
-          </div>
-
-          {/* Partner institutes grid */}
-          <div className="pt-4 border-t border-slate-800 relative z-10">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-3">
-              Authorized Distribution For:
-            </span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {allProviders.map(prov => (
-                <div
-                  key={prov.providerId}
-                  onClick={() => onNavigate('provider-profile', { providerId: prov.providerId })}
-                  className="bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 p-3 rounded-xl flex items-center space-x-3 cursor-pointer transition"
-                >
-                  <img src={prov.logoUrl} alt={prov.providerName} className="w-8 h-8 rounded-lg object-cover" />
-                  <div className="overflow-hidden">
-                    <h5 className="font-bold text-xs text-white truncate">{prov.providerName}</h5>
-                    <span className="text-[10px] text-emerald-400 font-semibold">Official Partner →</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 8: STUDENT TESTIMONIALS */}
-        <section className="space-y-6">
-          <div className="text-center max-w-xl mx-auto space-y-2">
-            <span className="text-xs font-extrabold text-amber-600 uppercase tracking-wider">
-              Student Success Stories
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-slate-900">
-              Trusted by Thousands of CA Aspirants
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {studentTestimonials.map((t, idx) => (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
+            {providers.map(prov => (
               <div
-                key={idx}
-                className="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4 flex flex-col justify-between"
+                key={prov.providerId}
+                onClick={() => onNavigate('provider-profile', { providerId: prov.providerId })}
+                className="bg-zinc-800/80 hover:bg-zinc-800 border border-zinc-700/80 p-4 rounded-xl flex items-center space-x-3 cursor-pointer transition"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center space-x-1 text-amber-400">
-                    {Array.from({ length: t.rating }).map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                    ))}
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed italic">
-                    &ldquo;{t.comment}&rdquo;
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                  <div>
-                    <h4 className="font-bold text-xs text-slate-900">{t.name}</h4>
-                    <span className="text-[11px] text-slate-500">{t.role}</span>
-                  </div>
-                  <span className="bg-emerald-50 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded border border-emerald-200">
-                    {t.rank}
-                  </span>
+                <img src={prov.logoUrl} alt={prov.providerName} className="w-9 h-9 rounded-lg object-cover bg-white p-0.5" />
+                <div className="overflow-hidden">
+                  <h5 className="font-bold text-xs text-white truncate">{prov.providerName}</h5>
+                  <span className="text-[10px] text-emerald-400 font-semibold">Official Partner →</span>
                 </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* SECTION 9: COMPREHENSIVE FAQ ACCORDION */}
-        <section className="bg-slate-50 rounded-3xl p-6 sm:p-10 border border-slate-200 space-y-6">
-          <div className="text-center max-w-xl mx-auto space-y-2">
-            <span className="text-xs font-extrabold text-indigo-600 uppercase tracking-wider">
-              Got Questions?
-            </span>
-            <h2 className="font-serif text-2xl sm:text-3xl font-bold text-slate-900">
-              Frequently Asked Questions
-            </h2>
-          </div>
+        {/* SECTION 11: STUDENT TESTIMONIALS & RANKERS */}
+        <TestimonialsSection onNavigate={onNavigate} />
 
-          <div className="max-w-3xl mx-auto space-y-3">
-            {faqs.map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div
-                  key={idx}
-                  className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-xs transition-all"
-                >
-                  <button
-                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full p-4 sm:p-5 text-left flex items-center justify-between gap-4 font-serif font-bold text-sm sm:text-base text-slate-900 cursor-pointer"
-                  >
-                    <span>{faq.q}</span>
-                    <ChevronDown
-                      className={`w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-indigo-600' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-4 sm:px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
+        {/* SECTION 12: COMPREHENSIVE FAQ ACCORDION */}
+        <FaqSection onNavigate={onNavigate} />
+
+        {/* SECTION 13: STUDENT COUNSELING & SUPPORT CTA */}
+        <SupportCtaSection onNavigate={onNavigate} />
+
+        {/* SECTION 14: NEWSLETTER & ICAI ALERTS DIGEST */}
+        <NewsletterSection />
 
       </div>
     </div>
   );
 };
+

@@ -220,7 +220,7 @@ export const BulkImportPage: React.FC<BulkImportPageProps> = ({ onNavigate }) =>
           </h4>
           <ul className="list-disc list-inside text-xs text-rose-800 space-y-1">
             {parseErrors.map((err, idx) => (
-              <li key={idx}>{err}</li>
+              <li key={`parse-err-${idx}-${err.slice(0, 20)}`}>{err}</li>
             ))}
           </ul>
         </div>
@@ -261,7 +261,7 @@ export const BulkImportPage: React.FC<BulkImportPageProps> = ({ onNavigate }) =>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {parsedCourses.map((c, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50">
+                  <tr key={c.courseId || `preview-course-${c.courseName}-${idx}`} className="hover:bg-slate-50">
                     <td className="p-3 font-semibold text-slate-900">{c.courseName}</td>
                     <td className="p-3 text-slate-700">{c.subject}</td>
                     <td className="p-3 text-indigo-700 font-medium">{c.facultyName}</td>

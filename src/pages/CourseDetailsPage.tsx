@@ -300,8 +300,8 @@ export const CourseDetailsPage: React.FC<CourseDetailsPageProps> = ({
                 {course.availability && course.availability !== 'Available' && (
                   <AvailabilityBadge availability={course.availability} />
                 )}
-                {course.badges && course.badges.map((b, i) => (
-                  <ProductBadge key={i} badge={b} size="md" />
+                {course.badges && course.badges.map((b) => (
+                  <ProductBadge key={`${course.courseId}-badge-${b}`} badge={b} size="md" />
                 ))}
                 {course.featured && !course.badges?.length && (
                   <span className="bg-amber-400 text-zinc-950 text-xs font-bold px-2.5 py-1 rounded-lg shadow-xs flex items-center">
@@ -325,8 +325,8 @@ export const CourseDetailsPage: React.FC<CourseDetailsPageProps> = ({
               {/* Tags */}
               {course.tags && course.tags.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 pt-1">
-                  {course.tags.map((t, idx) => (
-                    <span key={idx} className="text-xs bg-zinc-100 text-zinc-700 px-2.5 py-0.5 rounded-full font-medium border border-zinc-200">
+                  {course.tags.map((t) => (
+                    <span key={`${course.courseId}-tag-${t}`} className="text-xs bg-zinc-100 text-zinc-700 px-2.5 py-0.5 rounded-full font-medium border border-zinc-200">
                       #{t}
                     </span>
                   ))}
@@ -516,8 +516,8 @@ export const CourseDetailsPage: React.FC<CourseDetailsPageProps> = ({
                     '10+ Topic-wise Unit Tests with personalized model evaluation answers',
                     'Fast 1.5x / 1.8x / 2.0x playback support on Laptop and Mobile',
                     'Free periodic RTP / MTP revision booster marathon sessions'
-                  ].map((feat, i) => (
-                    <div key={i} className="flex items-start space-x-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-800 font-medium">
+                  ].map((feat) => (
+                    <div key={`${course.courseId}-feat-${feat}`} className="flex items-start space-x-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-800 font-medium">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                       <span>{feat}</span>
                     </div>
@@ -597,8 +597,8 @@ export const CourseDetailsPage: React.FC<CourseDetailsPageProps> = ({
                       </p>
                     </div>
                   ) : (
-                    reviews.map((rev, idx) => (
-                      <div key={idx} className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-2">
+                    reviews.map((rev) => (
+                      <div key={rev.id || `${course.courseId}-review-${rev.studentName}`} className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-2">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-2">
                             <span className="font-bold text-xs text-slate-900">{rev.studentName}</span>
@@ -610,8 +610,13 @@ export const CourseDetailsPage: React.FC<CourseDetailsPageProps> = ({
                             )}
                           </div>
                           <div className="flex text-amber-400">
-                            {Array.from({ length: rev.rating }).map((_, i) => (
-                              <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                            {[1, 2, 3, 4, 5].map((starNum) => (
+                              <Star
+                                key={`${rev.id || 'rev'}-star-${starNum}`}
+                                className={`w-3.5 h-3.5 ${
+                                  starNum <= rev.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'
+                                }`}
+                              />
                             ))}
                           </div>
                         </div>
@@ -625,8 +630,8 @@ export const CourseDetailsPage: React.FC<CourseDetailsPageProps> = ({
 
               {/* TAB 5: FAQs */}
               <TabsContent value="faqs" className="space-y-4 pt-2">
-                {courseFaqs.map((faq, idx) => (
-                  <div key={idx} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-1.5">
+                {courseFaqs.map((faq) => (
+                  <div key={`${course.courseId}-faq-${faq.q}`} className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-1.5">
                     <h5 className="font-serif font-bold text-xs sm:text-sm text-slate-900">{faq.q}</h5>
                     <p className="text-xs text-slate-600 leading-relaxed">{faq.a}</p>
                   </div>

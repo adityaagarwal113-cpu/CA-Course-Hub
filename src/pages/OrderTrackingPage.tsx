@@ -174,7 +174,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
                 {(selectedOrder.timeline && selectedOrder.timeline.length > 0 ? selectedOrder.timeline : [
                   { status: selectedOrder.orderStatus, title: 'Order Registered', description: 'Order recorded in the marketplace', timestamp: selectedOrder.createdAt }
                 ]).map((entry: any, idx: number) => (
-                  <div key={idx} className="relative">
+                  <div key={entry.id || `${selectedOrder.orderId}-timeline-${idx}-${entry.title}`} className="relative">
                     {/* Circle marker */}
                     <div className="absolute -left-[31px] sm:-left-[39px] top-0 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold bg-indigo-600 ring-4 ring-indigo-50">
                       ✓
@@ -214,7 +214,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
                 {selectedOrder.items.map((it, idx) => {
                   const serialKey = it.activationReference || it.serialKey || selectedOrder.licenseKey || `KEY-${selectedOrder.orderId.replace('ORD-', '')}-${idx + 1}`;
                   return (
-                    <div key={idx} className="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
+                    <div key={it.itemId || `${selectedOrder.orderId}-item-${idx}`} className="bg-slate-800 p-4 rounded-xl border border-slate-700 space-y-2">
                       <div className="flex justify-between items-start">
                         <span className="font-bold text-xs text-white line-clamp-1">{it.title}</span>
                         <span className="text-[10px] font-bold bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded">

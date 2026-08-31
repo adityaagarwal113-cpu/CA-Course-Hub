@@ -43,9 +43,9 @@ export const FacultyCard: React.FC<FacultyCardProps> = ({ faculty, onSelectFacul
         {/* Subjects list */}
         <div className="space-y-1.5 mb-3">
           <div className="flex flex-wrap gap-1">
-            {faculty.subjects.map((sub, i) => (
+            {faculty.subjects.map((sub) => (
               <span
-                key={i}
+                key={`${faculty.facultyId}-sub-${sub}`}
                 className="bg-slate-100 text-slate-700 text-[11px] font-medium px-2 py-0.5 rounded-md border border-slate-200/60"
               >
                 {sub}

@@ -142,8 +142,8 @@ export const FacultyPage: React.FC<FacultyPageProps> = ({
 
             <div className="flex flex-wrap gap-2 pt-3">
               <span className="text-xs font-bold text-slate-400 mr-2">Specializations:</span>
-              {activeFaculty.subjects.map((s, i) => (
-                <span key={i} className="bg-white/10 text-slate-200 text-xs px-2.5 py-0.5 rounded-md">
+              {activeFaculty.subjects.map((s) => (
+                <span key={`${activeFaculty.facultyId}-spec-${s}`} className="bg-white/10 text-slate-200 text-xs px-2.5 py-0.5 rounded-md">
                   {s}
                 </span>
               ))}
@@ -201,9 +201,9 @@ export const FacultyPage: React.FC<FacultyPageProps> = ({
                 </div>
 
                 <div className="flex flex-wrap gap-1">
-                  {faculty.subjects.map((sub, i) => (
+                  {faculty.subjects.map((sub) => (
                     <span
-                      key={i}
+                      key={`${faculty.facultyId}-sub-${sub}`}
                       className="bg-slate-100 text-slate-700 text-[11px] font-medium px-2 py-0.5 rounded-md"
                     >
                       {sub}

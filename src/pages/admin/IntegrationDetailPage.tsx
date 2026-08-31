@@ -592,7 +592,7 @@ export const IntegrationDetailPage: React.FC<IntegrationDetailPageProps> = ({ pr
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {(config.fieldMappings || []).map((m, idx) => (
-                      <tr key={idx} className="hover:bg-slate-50">
+                      <tr key={`${config.providerId}-mapping-${m.targetField}-${m.sourceField}-${idx}`} className="hover:bg-slate-50">
                         <td className="py-2.5 px-3 font-bold text-indigo-700">{m.targetField}</td>
                         <td className="py-2.5 px-3 font-mono text-slate-800">{m.sourceField}</td>
                         <td className="py-2.5 px-3 text-slate-500 font-mono text-[11px]">{m.transformFunction || 'none'}</td>
@@ -683,7 +683,7 @@ export const IntegrationDetailPage: React.FC<IntegrationDetailPageProps> = ({ pr
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {(config.termMappings || []).map((t, idx) => (
-                      <tr key={idx} className="hover:bg-slate-50">
+                      <tr key={`${config.providerId}-term-${t.category}-${t.externalTerm}-${idx}`} className="hover:bg-slate-50">
                         <td className="py-2.5 px-3 font-semibold text-slate-600 uppercase text-[10px]">{t.category}</td>
                         <td className="py-2.5 px-3 font-mono text-amber-700">{t.externalTerm}</td>
                         <td className="py-2.5 px-3 font-bold text-emerald-700">{t.normalizedTerm}</td>

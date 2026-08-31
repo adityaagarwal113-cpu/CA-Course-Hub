@@ -78,6 +78,7 @@ export type OrderStatus =
 export type ItemFulfillmentStatus =
   | 'PENDING'
   | 'PENDING_DISPATCH'
+  | 'PENDING_FORWARDING'
   | 'NOT_SENT'
   | 'SENT'
   | 'FORWARDED_TO_PROVIDER'
@@ -149,6 +150,8 @@ export interface Course {
   offerActive?: boolean;
   averageRating?: number;
   reviewsCount?: number;
+  seoTitle?: string;
+  seoDescription?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -304,6 +307,9 @@ export interface OrderItem {
   validity: string;
   mrp: number;
   partnerPrice: number;
+  providerCost?: number;
+  customerPrice?: number;
+  grossMargin?: number;
   discountAmount?: number;
   discount?: number;
   fulfillmentStatus?: ItemFulfillmentStatus;
@@ -423,8 +429,10 @@ export interface AuditLog {
   actorRole: string;
   actorName?: string;
   action: string;
-  resourceType: 'order' | 'course' | 'combo' | 'faculty' | 'provider' | 'user' | 'refund' | 'auth';
-  resourceId: string;
+  resourceType?: 'order' | 'course' | 'combo' | 'faculty' | 'provider' | 'user' | 'refund' | 'auth' | string;
+  resourceId?: string;
+  entityType?: string;
+  entityId?: string;
   details: string | Record<string, any>;
   timestamp: string;
 }
@@ -466,43 +474,160 @@ export interface UserProfile {
   createdAt: string;
 }
 
-export type PageView =
-  | 'home'
-  | 'all-courses'
-  | 'course-details'
-  | 'combos'
-  | 'faculty'
-  | 'faculty-details'
-  | 'faculty-profile'
-  | 'provider-profile'
-  | 'compare'
-  | 'wishlist'
-  | 'login'
-  | 'register'
-  | 'cart'
-  | 'checkout'
-  | 'student-dashboard'
-  | 'my-orders'
-  | 'order-tracking'
-  | 'provider-dashboard'
-  | 'admin-dashboard'
-  | 'admin-courses'
-  | 'admin-combos'
-  | 'admin-faculties'
-  | 'admin-providers'
-  | 'admin-orders'
-  | 'admin-coupons'
-  | 'admin-reviews'
-  | 'admin-referrals'
-  | 'admin-import'
-  | 'admin-bulk-pricing'
-  | 'admin-settings'
-  | 'admin-audit-logs'
-  | 'admin-analytics'
-  | 'admin-integrations'
-  | 'admin-integration-detail'
-  | 'admin-change-review'
-  | 'admin-safety-alerts';
+export enum PageView {
+  HOME = 'home',
+  ALL_COURSES = 'all-courses',
+  COURSE_DETAILS = 'course-details',
+  COMBOS = 'combos',
+  COMBO_DETAILS = 'combo-details',
+  FACULTY = 'faculty',
+  FACULTY_DETAILS = 'faculty-details',
+  FACULTY_PROFILE = 'faculty-profile',
+  PROVIDER_PROFILE = 'provider-profile',
+  EXAM_HUB = 'exam-hub',
+  COMPARE = 'compare',
+  WISHLIST = 'wishlist',
+  LOGIN = 'login',
+  REGISTER = 'register',
+  CART = 'cart',
+  CHECKOUT = 'checkout',
+  STUDENT_DASHBOARD = 'student-dashboard',
+  MY_ORDERS = 'my-orders',
+  ORDER_TRACKING = 'order-tracking',
+  PROVIDER_DASHBOARD = 'provider-dashboard',
+  SUPPORT = 'support',
+  NOTIFICATIONS = 'notifications',
+  UPDATES = 'updates',
+  UPDATE_DETAILS = 'update-details',
+  RESOURCES = 'resources',
+  RESOURCE_DETAILS = 'resource-details',
+  TERMS = 'terms',
+  PRIVACY = 'privacy',
+  REFUND_POLICY = 'refund-policy',
+  CANCELLATION_POLICY = 'cancellation-policy',
+  DISPATCH_POLICY = 'dispatch-policy',
+  LEGAL = 'legal',
+  OFFERS = 'offers',
+  NEED_HELP = 'need-help',
+  CONTACT = 'contact',
+  ABOUT = 'about',
+
+  // Admin pages
+  ADMIN_DASHBOARD = 'admin-dashboard',
+  ADMIN_COURSES = 'admin-courses',
+  ADMIN_COMBOS = 'admin-combos',
+  ADMIN_FACULTIES = 'admin-faculties',
+  ADMIN_PROVIDERS = 'admin-providers',
+  ADMIN_ORDERS = 'admin-orders',
+  ADMIN_PAYMENTS = 'admin-payments',
+  ADMIN_REFUNDS = 'admin-refunds',
+  ADMIN_STUDENTS = 'admin-students',
+  ADMIN_PROVIDER_ORDERS = 'admin-provider-orders',
+  ADMIN_SUPPORT = 'admin-support',
+  ADMIN_COUPONS = 'admin-coupons',
+  MANAGE_COUPONS = 'manage-coupons',
+  ADMIN_REVIEWS = 'admin-reviews',
+  MANAGE_REVIEWS = 'manage-reviews',
+  ADMIN_REVIEWS_MODERATION = 'admin-reviews-moderation',
+  ADMIN_REFERRALS = 'admin-referrals',
+  MANAGE_REFERRALS = 'manage-referrals',
+  ADMIN_FINANCE = 'admin-finance',
+  ADMIN_SETTLEMENTS = 'admin-settlements',
+  ADMIN_PROVIDER_SETTLEMENTS = 'admin-provider-settlements',
+  ADMIN_USERS = 'admin-users',
+  ADMIN_ADMINS = 'admin-admins',
+  ADMIN_BANNERS = 'admin-banners',
+  ADMIN_NAVIGATION = 'admin-navigation',
+  ADMIN_IMPORT = 'admin-import',
+  BULK_IMPORT = 'bulk-import',
+  ADMIN_BULK_PRICING = 'admin-bulk-pricing',
+  BULK_PRICING = 'bulk-pricing',
+  ADMIN_SETTINGS = 'admin-settings',
+  ADMIN_AUDIT = 'admin-audit-logs',
+  ADMIN_AUDIT_LOGS = 'admin-audit-logs',
+  ADMIN_ANALYTICS = 'admin-analytics',
+  ADMIN_ANALYTICS_DASHBOARD = 'admin-analytics-dashboard',
+  ADMIN_INTEGRATIONS = 'admin-integrations',
+  ADMIN_INTEGRATION_DETAIL = 'admin-integration-detail',
+  ADMIN_CHANGE_REVIEW = 'admin-change-review',
+  ADMIN_ALERTS = 'admin-safety-alerts',
+  ADMIN_SAFETY_ALERTS = 'admin-safety-alerts',
+  ADMIN_ANNOUNCEMENTS = 'admin-announcements',
+  ADMIN_CATEGORIES = 'admin-categories',
+  ADMIN_SEO = 'admin-seo',
+  ADMIN_HOMEPAGE_BUILDER = 'admin-homepage-builder',
+  ADMIN_HOMEPAGE = 'admin-homepage',
+  ADMIN_CMS = 'admin-cms',
+  ADMIN_FAQS = 'admin-faqs',
+  ADMIN_OFFERS = 'admin-offers',
+  ADMIN_MEDIA = 'admin-media'
+}
+
+export interface Announcement {
+  id: string;
+  text: string;
+  link?: string;
+  linkText?: string;
+  active: boolean;
+  startDate?: string;
+  endDate?: string;
+  priority?: number;
+  badge?: string;
+  targetPage?: PageView;
+  targetParams?: any;
+  createdAt?: string;
+}
+
+export interface MarketplaceCategory {
+  id: string;
+  name: string;
+  title?: string;
+  slug: string;
+  icon?: string;
+  level?: CALevel;
+  itemType?: 'course' | 'combo' | 'books' | 'test-series' | 'offers' | 'all';
+  description?: string;
+  badge?: string;
+  active?: boolean;
+  order?: number;
+  subcategories?: {
+    id: string;
+    title: string;
+    slug: string;
+    subjectCode?: string;
+  }[];
+}
+
+export interface SubjectConfig {
+  id: string;
+  name: string;
+  code?: string;
+  level: CALevel;
+  icon?: string;
+  featured?: boolean;
+  order?: number;
+  description?: string;
+  active?: boolean;
+}
+
+export interface HeroBannerConfig {
+  id?: string;
+  headline?: string;
+  subheading?: string;
+  title?: string;
+  subtitle?: string;
+  badgeText?: string;
+  highlightText?: string;
+  primaryCtaText?: string;
+  primaryCtaPage?: PageView;
+  primaryBtnText?: string;
+  secondaryCtaText?: string;
+  secondaryCtaPage?: PageView;
+  secondaryBtnText?: string;
+  bannerTag?: string;
+  imageUrl?: string;
+  active?: boolean;
+}
 
 export type ProductAvailability = 'Available' | 'Out of Stock' | 'Temporarily Unavailable' | 'Coming Soon';
 
@@ -652,6 +777,243 @@ export interface MarketplaceSettings {
   autoApproveReviews: boolean;
   notifyAdminOnNewOrder: boolean;
   notifyProviderOnAssignment: boolean;
+  floatingSupport?: {
+    enabled: boolean;
+    whatsappNumber: string;
+    defaultMessage: string;
+    position: 'bottom-right' | 'bottom-left';
+    phoneSupportNumber?: string;
+    supportHours?: string;
+  };
+}
+
+// ==========================================
+// PHASE 6C PART 2 CONTENT & MARKETING TYPES
+// ==========================================
+
+export type UpdateCategory = 
+  | 'Exam Announcements' 
+  | 'Attempt Updates' 
+  | 'Course Launches' 
+  | 'Batch Announcements' 
+  | 'CA Education Updates' 
+  | 'Platform Announcements';
+
+export interface UpdateItem {
+  id: string;
+  title: string;
+  slug: string;
+  imageUrl?: string;
+  shortDescription: string;
+  content: string;
+  category: UpdateCategory;
+  publishedDate: string;
+  author: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  status: 'DRAFT' | 'PUBLISHED';
+  tags?: string[];
+  featured?: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export type ResourceCategory = 
+  | 'Study Guides' 
+  | 'Course Comparison' 
+  | 'Faculty Comparison' 
+  | 'Attempt Preparation' 
+  | 'CA Planning' 
+  | 'Buying Guides' 
+  | 'FAQs';
+
+export interface ResourceArticle {
+  id: string;
+  title: string;
+  slug: string;
+  imageUrl?: string;
+  summary: string;
+  content: string;
+  category: ResourceCategory;
+  level?: CALevel | 'All';
+  readTimeMinutes?: number;
+  author: string;
+  publishedDate: string;
+  status: 'DRAFT' | 'PUBLISHED';
+  seoTitle?: string;
+  seoDescription?: string;
+  tags?: string[];
+  featured?: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface TrustPoint {
+  id: string;
+  title: string;
+  subtitle: string;
+  icon?: string;
+  order: number;
+  active: boolean;
+}
+
+export interface HowItWorksStep {
+  stepNumber: number;
+  title: string;
+  description: string;
+  icon?: string;
+  active: boolean;
+}
+
+export interface StudentTestimonial {
+  id: string;
+  studentName: string;
+  role?: string;
+  rank?: string;
+  studentLevel?: CALevel;
+  attemptCleared?: string;
+  rankAchieved?: string;
+  facultyName?: string;
+  courseName: string;
+  rating: number;
+  comment: string;
+  verifiedPurchase: boolean;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  featured: boolean;
+  order: number;
+  createdAt: string;
+  avatarUrl?: string;
+}
+
+export type Testimonial = StudentTestimonial;
+
+export type FaqCategory = 
+  | 'Courses' 
+  | 'Payment' 
+  | 'UPI' 
+  | 'Orders' 
+  | 'Discounts' 
+  | 'Validity' 
+  | 'Views' 
+  | 'Activation' 
+  | 'Refunds' 
+  | 'Provider' 
+  | 'General';
+
+export interface FaqItem {
+  id: string;
+  category: FaqCategory;
+  question: string;
+  answer: string;
+  order: number;
+  active: boolean;
+}
+
+export interface PromoOffer {
+  id: string;
+  title: string;
+  subtitle: string;
+  discountText?: string;
+  badge?: string;
+  offerPrice?: number;
+  originalPrice?: number;
+  targetLevel?: CALevel | 'All';
+  targetType?: 'course' | 'combo' | 'all';
+  targetId?: string;
+  startDate: string;
+  endDate: string;
+  active: boolean;
+  priority: number;
+  bannerUrl?: string;
+  ctaText?: string;
+  ctaPage?: PageView;
+  ctaParams?: any;
+}
+
+export interface NewsletterSubscriber {
+  id: string;
+  email: string;
+  categories: string[];
+  subscribedAt: string;
+  active: boolean;
+}
+
+export interface LegalPageContent {
+  slug: 'terms' | 'privacy' | 'refund-policy' | 'cancellation-policy' | 'contact' | 'about';
+  title: string;
+  content: string;
+  lastUpdated: string;
+}
+
+export type HomepageSectionType = 
+  | 'announcements'
+  | 'hero'
+  | 'categories'
+  | 'subjects'
+  | 'featured_courses'
+  | 'popular_courses'
+  | 'best_value'
+  | 'price_drops'
+  | 'combos'
+  | 'upcoming_batches'
+  | 'new_courses'
+  | 'faculties'
+  | 'providers'
+  | 'latest_updates'
+  | 'resources'
+  | 'trust'
+  | 'how_it_works'
+  | 'testimonials'
+  | 'faq'
+  | 'support_cta'
+  | 'newsletter';
+
+export interface HomepageSectionConfig {
+  id: string;
+  type: HomepageSectionType;
+  enabled: boolean;
+  order: number;
+  heading?: string;
+  subtitle?: string;
+  badgeText?: string;
+  ctaText?: string;
+  ctaLink?: string;
+  customData?: Record<string, any>;
+}
+
+export interface MediaItem {
+  id: string;
+  name: string;
+  title?: string;
+  url: string;
+  sizeBytes: number;
+  mimeType: string;
+  folder?: string;
+  uploadedAt: string;
+  usedInCount?: number;
+  usedIn?: string[];
+}
+
+export interface SeoConfig {
+  id: string;
+  pageKey: string; // e.g. 'home', 'all-courses', 'updates', 'resources'
+  seoTitle: string;
+  metaDescription: string;
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  noIndex?: boolean;
+}
+
+export interface AnalyticsEvent {
+  id: string;
+  eventName: string;
+  studentId?: string;
+  payload?: Record<string, any>;
+  timestamp: string;
 }
 
 // ===================================================
@@ -905,3 +1267,167 @@ export interface ProviderOrderForwardingRecord {
   };
   notes?: string;
 }
+
+// ==========================================
+// PHASE 7 ADMIN OPERATIONS & BUSINESS TYPES
+// ==========================================
+
+export type AdminRole = 
+  | 'SUPER_ADMIN' 
+  | 'ADMIN' 
+  | 'ORDER_MANAGER' 
+  | 'CONTENT_MANAGER' 
+  | 'PROVIDER_MANAGER' 
+  | 'SUPPORT_MANAGER' 
+  | 'FINANCE_MANAGER';
+
+export interface AdminUser {
+  id: string;
+  name: string;
+  email: string;
+  role: AdminRole;
+  phone?: string;
+  avatarUrl?: string;
+  active: boolean;
+  lastLoginAt?: string;
+  createdAt: string;
+  permissions?: string[];
+}
+
+export type TicketCategory = 
+  | 'Payment' 
+  | 'Order' 
+  | 'Course Activation' 
+  | 'Course Information' 
+  | 'Refund' 
+  | 'Technical' 
+  | 'Other';
+
+export type TicketStatus = 
+  | 'OPEN' 
+  | 'IN_PROGRESS' 
+  | 'WAITING_FOR_STUDENT' 
+  | 'RESOLVED' 
+  | 'CLOSED';
+
+export type TicketPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+
+export interface TicketMessage {
+  id: string;
+  senderId: string;
+  senderName: string;
+  senderRole: 'student' | 'admin' | 'support';
+  message: string;
+  timestamp: string;
+  isInternalNote?: boolean; // Admin only, never visible to student
+  attachments?: string[];
+}
+
+export interface SupportTicket {
+  id: string;
+  ticketNumber: string; // e.g. "TKT-1042"
+  studentId: string;
+  studentName: string;
+  studentEmail: string;
+  studentPhone?: string;
+  orderId?: string;
+  category: TicketCategory;
+  priority: TicketPriority;
+  status: TicketStatus;
+  subject: string;
+  description: string;
+  assignedAdminId?: string;
+  assignedAdminName?: string;
+  messages: TicketMessage[];
+  createdAt: string;
+  updatedAt: string;
+  resolvedAt?: string;
+}
+
+export type DetailedRefundStatus = 
+  | 'REQUESTED' 
+  | 'UNDER_REVIEW' 
+  | 'APPROVED' 
+  | 'REJECTED' 
+  | 'PROCESSING' 
+  | 'COMPLETED';
+
+export interface RefundRequest {
+  id: string;
+  orderId: string;
+  studentId: string;
+  studentName: string;
+  studentEmail: string;
+  studentPhone?: string;
+  amount: number;
+  reason: string;
+  status: DetailedRefundStatus;
+  bankDetailsOrUpi?: string;
+  adminNotes?: string;
+  rejectedReason?: string;
+  requestedAt: string;
+  updatedAt: string;
+  processedAt?: string;
+  refundReference?: string;
+}
+
+export interface ProviderSettlementRecord {
+  id: string;
+  providerId: string;
+  providerName: string;
+  period: string; // e.g. "August 2026", "Week 35"
+  orderCount: number;
+  grossSales: number;
+  providerCost: number;
+  marketplaceCommission: number;
+  amountDue: number;
+  amountPaid: number;
+  pendingAmount: number;
+  status: 'PENDING' | 'PARTIALLY_PAID' | 'SETTLED';
+  settledAt?: string;
+  paymentReference?: string;
+  notes?: string;
+}
+
+export interface BannerItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  imageUrl: string;
+  mobileImageUrl?: string;
+  linkUrl?: string;
+  ctaText?: string;
+  targetPage?: PageView;
+  targetParams?: any;
+  badgeText?: string;
+  targetLevel?: CALevel | 'All';
+  startDate?: string;
+  endDate?: string;
+  priority: number;
+  active: boolean;
+  position?: 'hero' | 'promo_strip' | 'sidebar' | 'footer';
+  createdAt: string;
+}
+
+export interface NavigationItem {
+  id: string;
+  label: string;
+  link: string;
+  page?: PageView;
+  params?: any;
+  isExternal?: boolean;
+  badge?: string;
+  order: number;
+  active: boolean;
+  children?: NavigationItem[];
+}
+
+export interface NavigationConfig {
+  headerLinks: NavigationItem[];
+  footerLinks: {
+    sectionTitle: string;
+    items: NavigationItem[];
+  }[];
+}
+
+

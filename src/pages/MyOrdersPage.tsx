@@ -181,7 +181,7 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ onNavigate }) => {
                   const isItemActive = it.activationStatus === 'ACTIVE' || order.status === 'COURSE_ACTIVATED' || order.status === 'COMPLETED';
 
                   return (
-                    <div key={i} className="bg-zinc-50 p-4 rounded-xl border border-zinc-200 space-y-2.5">
+                    <div key={it.itemId || `${order.orderId}-item-${it.title}`} className="bg-zinc-50 p-4 rounded-xl border border-zinc-200 space-y-2.5">
                       <div className="flex justify-between items-start">
                         <span className="bg-zinc-200 text-zinc-800 text-[10px] font-bold px-2 py-0.5 rounded">
                           {it.level}
@@ -323,7 +323,7 @@ export const MyOrdersPage: React.FC<MyOrdersPageProps> = ({ onNavigate }) => {
                 </thead>
                 <tbody className="divide-y divide-zinc-100">
                   {viewInvoiceOrder.items.map((it, idx) => (
-                    <tr key={idx} className="py-2">
+                    <tr key={it.itemId || `invoice-${viewInvoiceOrder.orderId}-item-${idx}`} className="py-2">
                       <td className="py-2 text-zinc-900 font-medium">
                         {it.title} ({it.mode})
                       </td>

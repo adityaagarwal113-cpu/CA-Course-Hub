@@ -128,8 +128,9 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({ onNa
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {orders.flatMap(o => o.items.map((it, idx) => {
                 const key = it.activationReference || o.licenseKey || `KEY-${o.orderId.replace('ORD-', '')}-${idx + 1}`;
+                const uniqueKey = it.itemId ? `${o.orderId}-${it.itemId}` : `${o.orderId}-item-${idx}`;
                 return (
-                  <div key={idx} className="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3">
+                  <div key={uniqueKey} className="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3">
                     <div className="flex justify-between items-start">
                       <div>
                         <span className="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">

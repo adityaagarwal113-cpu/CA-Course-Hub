@@ -108,13 +108,60 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 </button>
               </li>
               <li>
+                <button onClick={() => onNavigate('offers')} className="hover:text-white transition-colors cursor-pointer text-rose-400 font-semibold">
+                  Deals & Special Offers
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('updates')} className="hover:text-white transition-colors cursor-pointer">
+                  ICAI & Batch Updates
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('resources')} className="hover:text-white transition-colors cursor-pointer">
+                  Study Guides & Notes
+                </button>
+              </li>
+              <li>
                 <button onClick={() => onNavigate('faculty')} className="hover:text-white transition-colors cursor-pointer">
                   Faculty Mentors
                 </button>
               </li>
               <li>
+                <button onClick={() => onNavigate('need-help')} className="hover:text-white transition-colors cursor-pointer text-amber-400 font-semibold">
+                  Need Help / Counseling
+                </button>
+              </li>
+              <li>
                 <button onClick={() => onNavigate('order-tracking')} className="hover:text-white transition-colors cursor-pointer text-indigo-400">
                   Track Your Order
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* CA Exam Levels & Policies */}
+          <div>
+            <h4 className="text-white font-bold text-xs uppercase tracking-wider mb-3">Policies & Legal</h4>
+            <ul className="space-y-2 text-xs">
+              <li>
+                <button onClick={() => onNavigate('terms')} className="hover:text-white transition-colors cursor-pointer">
+                  Terms of Service
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('privacy')} className="hover:text-white transition-colors cursor-pointer">
+                  Privacy Policy
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('refund-policy')} className="hover:text-white transition-colors cursor-pointer">
+                  Refund & Cancellation
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('dispatch-policy')} className="hover:text-white transition-colors cursor-pointer">
+                  Book Dispatch Policy
                 </button>
               </li>
               <li>
@@ -125,38 +172,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li>
                 <button onClick={() => onNavigate('my-orders')} className="hover:text-white transition-colors cursor-pointer">
                   My Orders & Keys
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* CA Exam Levels */}
-          <div>
-            <h4 className="text-white font-bold text-xs uppercase tracking-wider mb-3">Curriculum Levels</h4>
-            <ul className="space-y-2 text-xs">
-              <li>
-                <button onClick={() => onNavigate('all-courses', { level: 'CA Final' })} className="hover:text-white transition-colors cursor-pointer">
-                  CA Final (New Syllabus)
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('all-courses', { level: 'CA Intermediate' })} className="hover:text-white transition-colors cursor-pointer">
-                  CA Intermediate (Group 1 & 2)
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('all-courses', { level: 'CA Foundation' })} className="hover:text-white transition-colors cursor-pointer">
-                  CA Foundation
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('combos', { level: 'CA Final' })} className="hover:text-white transition-colors cursor-pointer">
-                  CA Final Both Groups
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('combos', { level: 'CA Intermediate' })} className="hover:text-white transition-colors cursor-pointer">
-                  CA Inter Ranker Combos
                 </button>
               </li>
             </ul>

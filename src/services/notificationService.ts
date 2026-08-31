@@ -96,6 +96,10 @@ export const NotificationService = {
     return newNotif;
   },
 
+  sendNotification(notification: any): AppNotification {
+    return this.createNotification(notification);
+  },
+
   markAsRead(notificationId: string): void {
     const all = loadNotifications();
     const updated = all.map(n => n.notificationId === notificationId ? { ...n, read: true } : n);

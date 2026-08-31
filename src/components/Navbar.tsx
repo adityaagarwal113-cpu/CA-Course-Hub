@@ -26,13 +26,16 @@ import {
   Sliders,
   Settings,
   BarChart3,
-  UploadCloud
+  UploadCloud,
+  HelpCircle
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { PageView, CALevel, Course, Combo, Faculty, AppNotification } from '../types';
 import { DataService } from '../services/dataService';
 import { NotificationService, subscribeToNotifications } from '../services/notificationService';
+import { AnnouncementBar } from './AnnouncementBar';
+import { CategoryNav } from './CategoryNav';
 
 interface NavbarProps {
   currentPage: PageView;
@@ -163,6 +166,9 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-[#FDFCFB]/95 backdrop-blur-md border-b border-zinc-200">
+      {/* Top Announcements Dynamic Bar */}
+      <AnnouncementBar onNavigate={onNavigate} />
+
       {/* Top Banner / Trust Header */}
       <div className="bg-[#1A1A1A] text-zinc-300 text-xs py-1.5 px-4 hidden md:block border-b border-zinc-800">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
@@ -439,6 +445,31 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
               </button>
               <button
+                onClick={() => onNavigate('offers')}
+                className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer flex items-center space-x-1 ${
+                  currentPage === 'offers' ? 'bg-zinc-900 text-white font-semibold' : 'hover:bg-zinc-100 hover:text-zinc-900'
+                }`}
+              >
+                <Tag className="w-3 h-3 text-rose-500" />
+                <span>Offers</span>
+              </button>
+              <button
+                onClick={() => onNavigate('updates')}
+                className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                  currentPage === 'updates' ? 'bg-zinc-900 text-white font-semibold' : 'hover:bg-zinc-100 hover:text-zinc-900'
+                }`}
+              >
+                Updates
+              </button>
+              <button
+                onClick={() => onNavigate('resources')}
+                className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                  currentPage === 'resources' ? 'bg-zinc-900 text-white font-semibold' : 'hover:bg-zinc-100 hover:text-zinc-900'
+                }`}
+              >
+                Resources
+              </button>
+              <button
                 onClick={() => onNavigate('faculty')}
                 className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                   currentPage === 'faculty' ? 'bg-zinc-900 text-white font-semibold' : 'hover:bg-zinc-100 hover:text-zinc-900'
@@ -582,6 +613,69 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <span>Admin Overview & Orders</span>
                     </button>
                     <button
+                      onClick={() => { setAdminDropdownOpen(false); onNavigate('admin-homepage'); }}
+                      className="w-full text-left px-3 py-2 hover:bg-blue-50 flex items-center gap-2 text-blue-700 font-semibold"
+                    >
+                      <Sparkles className="w-4 h-4 text-blue-600" />
+                      <span>Homepage CMS Builder</span>
+                    </button>
+                    <button
+                      onClick={() => { setAdminDropdownOpen(false); onNavigate('admin-updates'); }}
+                      className="w-full text-left px-3 py-2 hover:bg-blue-50 flex items-center gap-2 text-blue-700"
+                    >
+                      <FileText className="w-4 h-4 text-blue-600" />
+                      <span>Content: Latest Updates</span>
+                    </button>
+                    <button
+                      onClick={() => { setAdminDropdownOpen(false); onNavigate('admin-resources'); }}
+                      className="w-full text-left px-3 py-2 hover:bg-indigo-50 flex items-center gap-2 text-indigo-700"
+                    >
+                      <BookOpen className="w-4 h-4 text-indigo-600" />
+                      <span>Content: Study Guides</span>
+                    </button>
+                    <button
+                      onClick={() => { setAdminDropdownOpen(false); onNavigate('admin-offers'); }}
+                      className="w-full text-left px-3 py-2 hover:bg-rose-50 flex items-center gap-2 text-rose-700"
+                    >
+                      <Tag className="w-4 h-4 text-rose-600" />
+                      <span>Marketing: Promo Offers</span>
+                    </button>
+                    <button
+                      onClick={() => { setAdminDropdownOpen(false); onNavigate('admin-faqs'); }}
+                      className="w-full text-left px-3 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-800"
+                    >
+                      <HelpCircle className="w-4 h-4 text-slate-600" />
+                      <span>FAQ Management</span>
+                    </button>
+                    <button
+                      onClick={() => { setAdminDropdownOpen(false); onNavigate('manage-reviews'); }}
+                      className="w-full text-left px-3 py-2 hover:bg-amber-50 flex items-center gap-2 text-amber-800"
+                    >
+                      <Star className="w-4 h-4 text-amber-500" />
+                      <span>Reviews & Testimonials</span>
+                    </button>
+                    <button
+                      onClick={() => { setAdminDropdownOpen(false); onNavigate('admin-media'); }}
+                      className="w-full text-left px-3 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-800"
+                    >
+                      <UploadCloud className="w-4 h-4 text-indigo-600" />
+                      <span>Media Asset Library</span>
+                    </button>
+                    <button
+                      onClick={() => { setAdminDropdownOpen(false); onNavigate('admin-seo'); }}
+                      className="w-full text-left px-3 py-2 hover:bg-purple-50 flex items-center gap-2 text-purple-800"
+                    >
+                      <Scale className="w-4 h-4 text-purple-600" />
+                      <span>SEO & Social Meta Tags</span>
+                    </button>
+                    <button
+                      onClick={() => { setAdminDropdownOpen(false); onNavigate('admin-analytics'); }}
+                      className="w-full text-left px-3 py-2 hover:bg-emerald-50 flex items-center gap-2 text-emerald-800"
+                    >
+                      <BarChart3 className="w-4 h-4 text-emerald-600" />
+                      <span>Analytics & Telemetry</span>
+                    </button>
+                    <button
                       onClick={() => { setAdminDropdownOpen(false); onNavigate('admin-integrations'); }}
                       className="w-full text-left px-3 py-2 hover:bg-indigo-50 flex items-center gap-2 text-indigo-700 font-semibold"
                     >
@@ -601,6 +695,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                     >
                       <ShieldCheck className="w-4 h-4 text-rose-600" />
                       <span>Catalogue Safety Alerts</span>
+                    </button>
+                    <button
+                      onClick={() => { setAdminDropdownOpen(false); onNavigate('admin-announcements'); }}
+                      className="w-full text-left px-3 py-2 hover:bg-amber-50 flex items-center gap-2 text-amber-800"
+                    >
+                      <Sparkles className="w-4 h-4 text-amber-600" />
+                      <span>Announcements Bar</span>
+                    </button>
+                    <button
+                      onClick={() => { setAdminDropdownOpen(false); onNavigate('admin-categories'); }}
+                      className="w-full text-left px-3 py-2 hover:bg-slate-50 flex items-center gap-2 text-slate-800"
+                    >
+                      <Layers className="w-4 h-4 text-indigo-600" />
+                      <span>Categories & Subjects</span>
                     </button>
                     <button
                       onClick={() => { setAdminDropdownOpen(false); onNavigate('manage-coupons'); }}
@@ -759,6 +867,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Secondary Category Navigation Bar */}
+      <CategoryNav
+        onNavigate={onNavigate}
+        selectedLevel={selectedLevel}
+        onSelectLevel={onSelectLevel}
+      />
 
       {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (

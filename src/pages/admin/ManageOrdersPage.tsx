@@ -446,7 +446,7 @@ export const ManageOrdersPage: React.FC<ManageOrdersPageProps> = ({
                   <div className="grid grid-cols-2 gap-2">
                     {selectedOrder.items.map((it, idx) => (
                       <button
-                        key={idx}
+                        key={it.itemId || `${selectedOrder.orderId}-item-${idx}`}
                         type="button"
                         onClick={() => setActiveItemIndex(idx)}
                         className={`p-2.5 text-left rounded-xl border transition-all cursor-pointer ${
