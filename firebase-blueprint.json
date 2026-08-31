@@ -1,0 +1,515 @@
+{
+  "entities": {
+    "course": {
+      "title": "Course",
+      "description": "Authorized partner CA course offering with pricing, faculty, validity, and metadata",
+      "type": "object",
+      "properties": {
+        "courseId": {
+          "type": "string",
+          "description": "Unique identifier for the course",
+          "maxLength": 128
+        },
+        "providerId": {
+          "type": "string",
+          "description": "Foreign key pointing to providers/{providerId}",
+          "maxLength": 128
+        },
+        "providerName": {
+          "type": "string",
+          "description": "Display name of the course provider/academy",
+          "maxLength": 128
+        },
+        "subject": {
+          "type": "string",
+          "description": "CA subject title (e.g. Financial Reporting, Direct Tax)",
+          "maxLength": 128
+        },
+        "facultyId": {
+          "type": "string",
+          "description": "Foreign key pointing to faculties/{facultyId}",
+          "maxLength": 128
+        },
+        "facultyName": {
+          "type": "string",
+          "description": "Full name of the faculty mentor",
+          "maxLength": 128
+        },
+        "courseName": {
+          "type": "string",
+          "description": "Full title of the course batch",
+          "maxLength": 256
+        },
+        "level": {
+          "type": "string",
+          "enum": ["CA Foundation", "CA Intermediate", "CA Final"],
+          "description": "CA Curriculum tier"
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["Google Drive", "Pen Drive", "Mobile App", "Live Stream", "Face to Face"],
+          "description": "Delivery format"
+        },
+        "attempt": {
+          "type": "string",
+          "description": "Target exam attempt (e.g. May 2026 / Nov 2026)",
+          "maxLength": 64
+        },
+        "views": {
+          "type": "string",
+          "description": "Playback view count allowance",
+          "maxLength": 64
+        },
+        "validity": {
+          "type": "string",
+          "description": "Duration course remains accessible",
+          "maxLength": 64
+        },
+        "mrp": {
+          "type": "number",
+          "description": "Maximum Retail Price in INR"
+        },
+        "partnerPrice": {
+          "type": "number",
+          "description": "Special discounted marketplace partner price in INR"
+        },
+        "discountAmount": {
+          "type": "number",
+          "description": "Net amount saved by student in INR"
+        },
+        "discountPercentage": {
+          "type": "number",
+          "description": "Percentage discount compared to MRP"
+        },
+        "courseType": {
+          "type": "string",
+          "enum": ["Regular", "Fastrack", "Exam Booster", "Revision", "Question Bank"],
+          "description": "Pedagogy style"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed curriculum and syllabus description",
+          "maxLength": 4000
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Promotional banner image URL",
+          "maxLength": 1000
+        },
+        "providerCourseUrl": {
+          "type": "string",
+          "description": "Direct canonical link at partner portal",
+          "maxLength": 1000
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the course is listed and purchasable"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether highlighted on homepage"
+        },
+        "booksIncluded": {
+          "type": "string",
+          "description": "Physical textbooks or digital study materials provided",
+          "maxLength": 256
+        },
+        "language": {
+          "type": "string",
+          "description": "Lecture delivery language",
+          "maxLength": 64
+        },
+        "totalHours": {
+          "type": "number",
+          "description": "Total duration in video hours"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last update"
+        }
+      },
+      "required": ["courseId", "providerId", "subject", "facultyId", "facultyName", "courseName", "level", "mode", "attempt", "views", "validity", "mrp", "partnerPrice", "discountAmount", "discountPercentage", "courseType", "description", "active", "featured", "createdAt", "updatedAt"]
+    },
+    "combo": {
+      "title": "Combo",
+      "description": "Multi-subject or multi-faculty bundle package offering aggregated savings",
+      "type": "object",
+      "properties": {
+        "comboId": {
+          "type": "string",
+          "description": "Unique identifier for combo package",
+          "maxLength": 128
+        },
+        "providerId": {
+          "type": "string",
+          "description": "Primary partner provider or syndicate identifier",
+          "maxLength": 128
+        },
+        "providerName": {
+          "type": "string",
+          "description": "Display name of the provider partner",
+          "maxLength": 128
+        },
+        "facultyId": {
+          "type": "string",
+          "description": "Primary or lead faculty identifier",
+          "maxLength": 128
+        },
+        "facultyName": {
+          "type": "string",
+          "description": "Names of faculty mentors in combo",
+          "maxLength": 256
+        },
+        "comboName": {
+          "type": "string",
+          "description": "Title of combo package",
+          "maxLength": 256
+        },
+        "level": {
+          "type": "string",
+          "enum": ["CA Foundation", "CA Intermediate", "CA Final"],
+          "description": "CA Curriculum level"
+        },
+        "includedCourses": {
+          "type": "array",
+          "description": "List of individual courses or subjects bundled",
+          "maxLength": 20
+        },
+        "subjects": {
+          "type": "array",
+          "description": "Array of subject keywords",
+          "maxLength": 20
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["Google Drive", "Pen Drive", "Mobile App", "Live Stream", "Face to Face"]
+        },
+        "attempt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "views": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "validity": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "mrp": {
+          "type": "number"
+        },
+        "partnerPrice": {
+          "type": "number"
+        },
+        "discountAmount": {
+          "type": "number"
+        },
+        "discountPercentage": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "providerComboUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "booksIncluded": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": ["comboId", "providerId", "facultyId", "facultyName", "comboName", "level", "includedCourses", "subjects", "mode", "attempt", "views", "validity", "mrp", "partnerPrice", "discountAmount", "discountPercentage", "description", "active", "featured", "createdAt", "updatedAt"]
+    },
+    "provider": {
+      "title": "Provider",
+      "description": "Authorized partner academy or distribution publisher",
+      "type": "object",
+      "properties": {
+        "providerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "providerName": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "websiteUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "contactName": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "contactEmail": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "contactPhone": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "integrationType": {
+          "type": "string",
+          "enum": ["Manual", "API", "Coupon", "Direct Affiliate"]
+        },
+        "orderProcess": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "activationProcess": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "rating": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": ["providerId", "providerName", "websiteUrl", "contactName", "contactEmail", "contactPhone", "integrationType", "orderProcess", "activationProcess", "active", "createdAt", "updatedAt"]
+    },
+    "faculty": {
+      "title": "Faculty",
+      "description": "Educator profile and CA subject credentials",
+      "type": "object",
+      "properties": {
+        "facultyId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "facultyName": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "providerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "providerName": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "subjects": {
+          "type": "array",
+          "maxLength": 20
+        },
+        "levels": {
+          "type": "array",
+          "maxLength": 5
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "experience": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "designation": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "popularCoursesCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": ["facultyId", "facultyName", "providerId", "subjects", "levels", "imageUrl", "description", "active", "createdAt", "updatedAt"]
+    },
+    "order": {
+      "title": "Order",
+      "description": "Student course purchase and fulfillment record",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "studentName": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "studentEmail": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "studentMobile": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "items": {
+          "type": "array",
+          "maxLength": 50
+        },
+        "checkoutInfo": {
+          "type": "object"
+        },
+        "totalMrp": {
+          "type": "number"
+        },
+        "totalPartnerPrice": {
+          "type": "number"
+        },
+        "totalSavings": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Processing", "Confirmed", "Key Sent", "Dispatched", "Completed", "Cancelled"]
+        },
+        "licenseKey": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "trackingNumber": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "courierPartner": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "dispatchDate": {
+          "type": "string"
+        },
+        "providerNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "required": ["orderId", "studentId", "studentName", "studentEmail", "studentMobile", "items", "checkoutInfo", "totalMrp", "totalPartnerPrice", "totalSavings", "status", "createdAt", "updatedAt"]
+    },
+    "user": {
+      "title": "User",
+      "description": "User profile with role authentication",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "admin"]
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "targetLevel": {
+          "type": "string"
+        },
+        "targetAttempt": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/courses/{courseId}": {
+      "schema": "course",
+      "description": "Public catalog of CA courses with partner pricing and faculty info"
+    },
+    "/combos/{comboId}": {
+      "schema": "combo",
+      "description": "Public catalog of multi-subject CA combo packages"
+    },
+    "/faculties/{facultyId}": {
+      "schema": "faculty",
+      "description": "Public directory of authorized CA faculty profiles"
+    },
+    "/providers/{providerId}": {
+      "schema": "provider",
+      "description": "Authorized partner education academies and publishing institutes"
+    },
+    "/orders/{orderId}": {
+      "schema": "order",
+      "description": "Student purchases, shipping and key dispatch records"
+    },
+    "/users/{userId}": {
+      "schema": "user",
+      "description": "Registered students and marketplace administrators"
+    }
+  }
+}

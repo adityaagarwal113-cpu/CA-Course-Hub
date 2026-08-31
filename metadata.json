@@ -1,0 +1,6 @@
+{
+  "name": "CA Course Hub",
+  "description": "A modern education marketplace connecting students with authorized Chartered Accountancy courses, combos, and top faculties at discounted partner prices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

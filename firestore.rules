@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'adityaagarwal113@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Courses collection - Public read, Admin write
+    match /courses/{courseId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidId(courseId) &&
+        incoming().courseId is string &&
+        incoming().courseName is string && incoming().courseName.size() <= 256 &&
+        incoming().subject is string && incoming().subject.size() <= 128 &&
+        incoming().facultyName is string &&
+        incoming().mrp is number &&
+        incoming().partnerPrice is number;
+      allow update: if isAdmin() && isValidId(courseId);
+      allow delete: if isAdmin() && isValidId(courseId);
+    }
+
+    // Combos collection - Public read, Admin write
+    match /combos/{comboId} {
+      allow get, list: if true;
+      allow create: if isAdmin() && isValidId(comboId) &&
+        incoming().comboId is string &&
+        incoming().comboName is string && incoming().comboName.size() <= 256 &&
+        incoming().mrp is number &&
+        incoming().partnerPrice is number;
+      allow update: if isAdmin() && isValidId(comboId);
+      allow delete: if isAdmin() && isValidId(comboId);
+    }
+
+    // Faculties collection - Public read, Admin write
+    match /faculties/{facultyId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin() && isValidId(facultyId);
+    }
+
+    // Providers collection - Public read, Admin write
+    match /providers/{providerId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin() && isValidId(providerId);
+    }
+
+    // Orders collection - Student can create and read their own, Admin can read & update all
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && (isAdmin() || resource.data.studentId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || resource.data.studentId == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(orderId) &&
+        incoming().orderId is string &&
+        incoming().studentId == request.auth.uid &&
+        incoming().totalPartnerPrice is number;
+      allow update: if isAdmin() && isValidId(orderId);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Users collection - Owner can read and write, Admin can read
+    match /users/{userId} {
+      allow get: if isSignedIn() && (isAdmin() || isOwner(userId));
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isOwner(userId);
+      allow delete: if isAdmin();
+    }
+  }
+}
